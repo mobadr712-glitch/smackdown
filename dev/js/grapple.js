@@ -36,7 +36,7 @@ function stLock(a,dt){const g=a.g,d=g.d;g.t+=dt;if(!g||d.st!=='locked'){a.st='id
  if(g.t>1.1){d.vx=260*a.face;d.hp-=3;d.st='hit';d.t=0;a.st='idle';a.t=0;sfx('punch');addText({x:d.x,y:GROUND-170,t:0,s:'زقّة',c:'#fff'})}}
 function stMove(a,dt){const g=a.g,d=g.d;if(!g.D||d.st!=='gd'){a.st='idle';return}g.t+=dt;const u=Math.min(1,g.t/g.D.dur),m=g.D.fn(u);a.vx=0;d.vx=0;
  d.face=-a.face;d.x=g.toss?Math.max(-60,Math.min(W+60,a.x+a.face*m.dx*(1+2.6*u))):Math.max(70,Math.min(W-70,a.x+a.face*m.dx));d.oy=-m.lift;d.rt=m.rt;
- if(!g.hit&&u>=g.D.imp){g.hit=1;const big=g.k==='bomb'||g.k==='pslam';d.hp-=g.D.dmg*(.9+Math.random()*.2)*staMul(a);a.meter=Math.min(100,a.meter+16);d.meter=Math.min(100,d.meter+6);
+ if(!g.hit&&u>=g.D.imp){g.hit=1;const big=g.k==='bomb'||g.k==='pslam';d.hp-=g.D.dmg*(.9+Math.random()*.2)*staMul(a)*(a.ai&&!pvp&&!net?DM[diff]:1);a.meter=Math.min(100,a.meter+16);d.meter=Math.min(100,d.meter+6);
   shake=big?22:14;sfx('slam');crowdEx=1;addFx(d.x,GROUND-20,'#ffd166',big?22:14);addText({x:d.x,y:GROUND-170,t:0,s:big?'بوووم!':'طخ!',c:'#fff'});shout();if(!a.ai)slams++;if(!a.ai){combo+=2;if(combo>maxCombo)maxCombo=combo}else combo=0;d.hitsTaken++;if(d.hp<=0)d.hp=0}
  if(u>=1){if(g.toss){d.hp=0;addText({x:Math.max(90,Math.min(W-90,d.x)),y:GROUND-200,t:0,s:'برّا الحلبة!',c:'#ffd166'})}d.st='down';d.t=0;d.oy=g.toss?-30:0;d.rt=0;d.fd=g.D.fd;d.rot=.9;d.mash=0;a.st='idle';a.t=0;a.vx=-a.face*90;a.g=null;
   if(!a.ai&&d.hp>0)say='تثبيت؟ دوس تثبيت وهيبدأ العد',sayT=2.5}}
