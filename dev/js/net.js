@@ -1,6 +1,7 @@
 // ---- online 1v1 (PeerJS / WebRTC). Host runs the real fight; guest also simulates locally (so it feels instant)
 // and is corrected by host snapshots ~15x/sec. Inputs of both players are sent as small key masks.
-let net=null;const rkeys={},rpress={};
+let net=null,nDG=[];function nd(x){nDG.push(x);if(nDG.length>9)nDG.shift();try{const e=document.getElementById('ndiag');if(e)e.textContent=nDG.join(' › ')}catch(e){}}
+const rkeys={},rpress={};
 const NK=['left','right','punch','kick','slam','block','upper','hb','fly','grab','taunt','pin','tag'];
 const NSKIP={ch:1,img:1,pose:1,goal:1,g:1,wp:1};
 const NSOFT={x:1};            // blended, never snapped (when close)
@@ -34,7 +35,7 @@ function nGetIn(m){NK.forEach((k,i)=>{rkeys[k]=(m.k>>i)&1;if((m.p>>i)&1)rpress[k
 function netTick(dt){if(!net)return;
  if(net.started&&scene==='menu'){netLeave('خرجت من الأونلاين');return}
  if(!net.host||!net.conn||!net.conn.open)return;
- net.sn-=dt;if(net.sn<=0&&(scene==='fight'||scene==='end')){net.sn=1/15;try{net.conn.send(nSnap())}catch(e){}}}
+ net.sn-=dt;if(net.sn<=0&&(scene==='fight'||scene==='end')){net.sn=net.conn.mq?1/10:1/15;try{net.conn.send(nSnap())}catch(e){}}}
 function netBegin(){if(!net||!net.host||!net.conn||!net.conn.open)return;const ar=Math.floor(Math.random()*3);
  try{net.conn.send({t:'go',h:net.hPick,g:net.gPick,a:ar})}catch(e){return}netGo(net.hPick,net.gPick,ar)}
 function netGo(h,g,ar){pvp=true;tagSel=false;rumSel=false;rumOn=false;sel=h;sel2=g;arenaSel=ar;net.started=true;net.sn=0;net.lk=0;
@@ -45,37 +46,49 @@ function netMsg(m){if(!m||!net)return;
  else if(m.t==='hello'||m.t==='pick'){if(net.host){net.gPick=m.i|0;nUI()}}
  else if(m.t==='hp'){if(!net.host){net.hPick=m.i|0;nUI()}}
  else if(m.t==='go'&&!net.host)netGo(m.h,m.g,m.a)}
-function netLeave(msg){const n=net;net=null;try{if(n&&n.conn)n.conn.close()}catch(e){}try{if(n&&n.peer)n.peer.destroy()}catch(e){}
+function netLeave(msg){const n=net;net=null;if(n){try{nMqClose(n)}catch(e){}if(n.gq)try{n.gq.close()}catch(e){}}try{if(n&&n.conn)n.conn.close()}catch(e){}try{if(n&&n.peer)n.peer.destroy()}catch(e){}
  document.body.classList.remove('pvp');if(msg)nShow(msg);else nHide()}
 function nWire(conn){net.conn=conn;
- conn.on('open',()=>{if(!net)return;net.status=net.host?'صاحبك دخل الغرفة. اختار مصارعك واضغط ابدأ':'اتوصلت! استنى صاحب الغرفة يبدأ';
+ conn.on('open',()=>{if(!net)return;if(net.conn!==conn){try{conn.close()}catch(e){}return}net.status=net.host?'صاحبك دخل الغرفة. اختار مصارعك واضغط ابدأ':'اتوصلت! استنى صاحب الغرفة يبدأ';
   if(!net.host)conn.send({t:'hello',i:net.gPick});else conn.send({t:'hp',i:net.hPick});nUI()});
  conn.on('data',netMsg);
  conn.on('close',()=>{if(net&&net.conn===conn)netLeave('صاحبك فصل')});
  conn.on('error',()=>{if(net&&net.conn===conn)netLeave('حصلت مشكلة في الاتصال')})}
 function netHost(tries,keep){if(typeof Peer==='undefined'){nStatus('مكتبة الأونلاين مش شغالة');return}
- const code=keep||nrand();netLeave();net={host:true,code,hPick:nPick,gPick:(nPick+1)%CHARS.length,sn:0,lk:0,status:'بنعمل الغرفة...',rc:0};nUI();
- const n=net,p=new Peer(NPREF+n.code,NCFG);n.peer=p;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{n.wl=w}).catch(()=>{})}catch(e){}
- p.on('open',()=>{if(net===n){n.rc=0;n.status='الكود: '+n.code+'  ابعت اللينك لصاحبك واستنى (خلي الصفحة مفتوحة)';nUI()}});
- p.on('disconnected',()=>{if(net!==n||n.conn&&n.conn.open)return;n.status='الاتصال بالسيرفر اتقطع، بنرجعه...';nUI();setTimeout(()=>nHostBack(n),1500)});
+ const code=keep||nrand();nDG=[];netLeave();nd('غرفة '+code);net={host:true,code,hPick:nPick,gPick:(nPick+1)%CHARS.length,sn:0,lk:0,status:'بنعمل الغرفة...',rc:0};nUI();
+ const n=net,p=new Peer(NPREF+n.code,NCFG);n.peer=p;nMqHost(n);try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{n.wl=w}).catch(()=>{})}catch(e){}
+ p.on('open',()=>{nd('سيرفر الإشارة تمام');if(net===n){n.rc=0;n.status='الكود: '+n.code+'  ابعت اللينك لصاحبك واستنى (خلي الصفحة مفتوحة)';nUI()}});
+ p.on('disconnected',()=>{nd('الإشارة اتقطعت');if(net!==n||n.conn&&n.conn.open)return;n.status='الاتصال بالسيرفر اتقطع، بنرجعه...';nUI();setTimeout(()=>nHostBack(n),1500)});
  p.on('connection',c=>{if(net!==n)return;if(n.conn&&n.conn.open){c.close();return}nWire(c)});
- p.on('error',e=>{if(net!==n)return;if(e.type==='unavailable-id'&&(tries||0)<4){netHost((tries||0)+1,keep?null:null);return}
+ p.on('error',e=>{nd('خطأ إشارة: '+e.type);if(net!==n)return;if(e.type==='unavailable-id'&&(tries||0)<4){netHost((tries||0)+1,keep?null:null);return}
   if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){if(n.rc<30){n.status='السيرفر مش متاح، بنحاول تاني...';nUI();setTimeout(()=>nHostBack(n),2500);return}}
   netLeave(e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'سيرفر الأونلاين مش متاح دلوقتي، جرب بعد شوية':'مش قادر يعمل الغرفة ('+e.type+')')})}
+function nMqHost(n){if(typeof MQ==='undefined')return;n.mqs=MQB.map(u=>{const q=new MQ(u,(t,m)=>{if(net!==n)return;let o;try{o=JSON.parse(m)}catch(e){return}
+  if(t!=='sdwr/'+n.code+'/host'||!o)return;
+  if(o.m&&o.m.t==='join'||(o.t==='join')){const gid=o.g||o.m.g;if(!gid)return;if(n.conn&&n.conn.open&&n.conn.gid!==gid)return;if(n.conn&&n.conn.mq&&n.conn.gid===gid)return;
+   if(n.conn&&n.conn.open&&!n.conn.mq)return;const c=new MqConn(q,'sdwr/'+n.code+'/g/'+gid,0);c.gid=gid;n.status='صاحبك دخل (عن طريق سيرفر وسيط)';nd('صاحبك دخل عبر الوسيط');nWire(c);c.recv({t:'hb'});return}
+  if(n.conn&&n.conn.mq&&o.g===n.conn.gid&&o.m)n.conn.recv(o.m)},st=>{if(st==='up'){nd('سيرفر وسيط '+MQB.indexOf(q.url)+' جاهز');q.sub('sdwr/'+n.code+'/host')}else if(!q.dead&&net===n)setTimeout(()=>{if(net===n&&!q.dead)q.connect()},3000)});return q})}
+function nMqClose(n){(n.mqs||[]).forEach(q=>q.close());n.mqs=null}
 function nHostBack(n){if(net!==n||!n.peer||n.conn&&n.conn.open)return;n.rc++;try{if(n.peer.destroyed){netHost(0,n.code)}else if(n.peer.disconnected){n.peer.reconnect()}}catch(e){}}
 function nWake(){if(!net||!net.host||!net.peer)return;if(net.conn&&net.conn.open)return;if(net.peer.destroyed||net.peer.disconnected)nHostBack(net)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nWake()});window.addEventListener('pageshow',nWake);window.addEventListener('online',nWake);
 setInterval(nWake,4000);
+function nMqJoin(n,i){if(net!==n||typeof MQ==='undefined'){return false}if(n.conn&&n.conn.open)return true;if(n.gq){n.gq.close();n.gq=null}
+ if(i>=MQB.length){netLeave('مش قادر يوصل بأي طريقة. اتأكد إن الكود صح وإن صاحبك فاتح الصفحة (مش نايمة)، وجرب شبكة تانية');return true}
+ const gid=n.gid||(n.gid=Math.random().toString(36).slice(2,9)),top='sdwr/'+n.code+'/g/'+gid;n.status='بنجرب مسار بديل عن طريق سيرفر وسيط...';nd('مسار الوسيط '+i);nUI();
+ let conn=null,tm=0,tries=0;const q=new MQ(MQB[i],(t,m)=>{if(net!==n||t!==top)return;let o;try{o=JSON.parse(m)}catch(e){return}if(!conn){conn=new MqConn(q,'sdwr/'+n.code+'/host',gid);n.conn=null;nWire(conn)}conn.recv(o)},st=>{
+  if(st==='up'){nd('الوسيط '+i+' شغال');q.sub(top);tm=setInterval(()=>{if(net!==n||(conn&&conn.open)){clearInterval(tm);return}tries++;nd('طلب دخول '+tries);q.pub('sdwr/'+n.code+'/host',JSON.stringify({g:gid,m:{t:'join',g:gid}}));if(tries>8){clearInterval(tm);q.close();nMqJoin(n,i+1)}},1500)}
+  else if(!q.dead&&!(conn&&conn.open)){clearInterval(tm);q.close();nMqJoin(n,i+1)}});n.gq=q;return true}
 function netJoin(code,att){code=nNorm(code);if(code.length!==NLEN){nStatus('اكتب الكود ('+NLEN+' أرقام)');return}
  if(typeof Peer==='undefined'){nStatus('مكتبة الأونلاين مش شغالة');return}
- att=att||1;const old=att>1&&net&&!net.host?net:null;if(!old)netLeave();
+ if(!att)nDG=[];att=att||1;nd('دخول '+code+(att>1?' #'+att:''));const old=att>1&&net&&!net.host?net:null;if(!old)netLeave();
  net={host:false,code,hPick:0,gPick:nPick,sn:0,lk:0,status:'بنوصل بالغرفة '+code+'...'+(att>1?' (محاولة '+att+')':'')};nUI();
- const n=net,p=new Peer(NCFG);n.peer=p;
- const retry=(why)=>{if(net!==n)return;if(att<5){try{p.destroy()}catch(e){}n.dead=1;net=null;setTimeout(()=>{netJoin(code,att+1)},1800);nShow('الغرفة لسه مش ظاهرة، بنحاول تاني... ('+att+'/5)')}else netLeave(why)};
- p.on('open',()=>{if(net!==n)return;const c=p.connect(NPREF+code,{reliable:true,serialization:'json'});nWire(c);
-  c.on('iceStateChanged',st=>{if(net===n&&!n.conn.open&&(st==='failed'))netLeave('الشبكة منعت الاتصال المباشر ومفيش مسار بديل. جرب واي فاي تاني أو داتا، أو صاحبك يعمل الغرفة من شبكة تانية')});
-  setTimeout(()=>{if(net===n&&!(n.conn&&n.conn.open))netLeave('الاتصال اتأخر أوي. الغرفة مفتوحة عند صاحبك؟ لو آه، الشبكة ممكن تكون مانعة الاتصال، جرب داتا بدل الواي فاي أو العكس')},30000)});
- p.on('error',e=>{if(net!==n)return;if(e.type==='peer-unavailable')retry('الكود غلط أو صاحبك قفل الصفحة أو الموبايل نايم عنده. اتأكد إنه فاتح الصفحة وجرب تاني');
+ const n=net,p=new Peer(NCFG);n.peer=p;if(window.__mqonly){n.status='...';nMqJoin(n,0);return}
+ const retry=(why)=>{if(net!==n)return;if(att>=5&&nMqJoin(n,0))return;if(att<5){try{p.destroy()}catch(e){}n.dead=1;net=null;setTimeout(()=>{netJoin(code,att+1)},1800);nShow('الغرفة لسه مش ظاهرة، بنحاول تاني... ('+att+'/5)')}else netLeave(why)};
+ p.on('open',()=>{nd('إشارة تمام، بنكلم الغرفة');if(net!==n)return;const c=p.connect(NPREF+code,{reliable:true,serialization:'json'});nWire(c);
+  c.on('iceStateChanged',st=>{nd('ICE: '+st);if(net===n&&!n.conn.open&&(st==='failed')){if(!n.fb){n.fb=1;nMqJoin(n,0)}}});
+  setTimeout(()=>{if(net===n&&!(n.conn&&n.conn.open)&&!n.gq&&!n.fb){n.fb=1;nMqJoin(n,0)}},5000);setTimeout(()=>{if(net===n&&!(n.conn&&n.conn.open)&&!n.gq)netLeave('الاتصال اتأخر أوي. الغرفة مفتوحة عند صاحبك؟ لو آه، الشبكة ممكن تكون مانعة الاتصال، جرب داتا بدل الواي فاي أو العكس')},30000)});
+ p.on('error',e=>{nd('خطأ إشارة: '+e.type);if(net!==n)return;if(e.type==='peer-unavailable'){if(!n.fb){n.fb=1;nMqJoin(n,0)}}
   else netLeave(e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'سيرفر الأونلاين مش متاح دلوقتي':'مش قادر يوصل ('+e.type+')')})}
 // ---- tiny DOM UI
 let nPick=0,nEl=null;
@@ -83,7 +96,7 @@ function nStatus(s){if(net)net.status=s;else if(nEl)nEl.querySelector('#nstat').
 function nShow(msg){nBuild();nEl.style.display='flex';nEl.querySelector('#nstat').textContent=msg||''}
 function nHide(){if(nEl)nEl.style.display='none'}
 function nBuild(){if(nEl)return;nEl=document.createElement('div');nEl.id='netui';
- nEl.innerHTML='<div class="nbox"><h3>أونلاين 1×1</h3><div id="ngrid"></div><div class="nrow"><button id="nhost">اعمل غرفة</button><input id="ncode" maxlength="8" inputmode="numeric" placeholder="الكود (5 أرقام)" autocomplete="off" ><button id="njoin">ادخل</button></div><div id="nstat"></div><div class="nrow"><button id="nshare" style="display:none">ابعت اللينك</button><button id="ngo" style="display:none">ابدأ اللعب</button><button id="nclose">اقفل</button></div><div id="nnote">ابعت اللينك لصاحبك وهو يدوس عليه ويدخل لوحده. صاحب الغرفة يسيب الصفحة مفتوحة. التحكم زي اللعب العادي.</div></div>';
+ nEl.innerHTML='<div class="nbox"><h3>أونلاين 1×1</h3><div id="ngrid"></div><div class="nrow"><button id="nhost">اعمل غرفة</button><input id="ncode" maxlength="8" inputmode="numeric" placeholder="الكود (5 أرقام)" autocomplete="off" ><button id="njoin">ادخل</button></div><div id="nstat"></div><div id="ndiag"></div><div class="nrow"><button id="nshare" style="display:none">ابعت اللينك</button><button id="ngo" style="display:none">ابدأ اللعب</button><button id="nclose">اقفل</button></div><div id="nnote">ابعت اللينك لصاحبك وهو يدوس عليه ويدخل لوحده. صاحب الغرفة يسيب الصفحة مفتوحة. التحكم زي اللعب العادي.</div></div>';
  document.body.appendChild(nEl);const gr=nEl.querySelector('#ngrid');
  CHARS.forEach((c,i)=>{const d=document.createElement('div');d.className='nc';d.innerHTML='<img src="'+c.head+'" alt=""><span>'+c.name+'</span>';d.onclick=()=>{nPick=i;if(net){if(net.host){net.hPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'hp',i})}catch(e){}}else{net.gPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'pick',i})}catch(e){}}}nUI()};gr.appendChild(d)});
  nEl.querySelector('#nhost').onclick=()=>netHost(0);
