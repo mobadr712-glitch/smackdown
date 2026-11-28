@@ -78,3 +78,5 @@ body.d3 #c3{display:block}
 body.d3 #c{background:transparent}
 #c{position:relative;z-index:1}
 body.pt #c3{bottom:auto}
+
+#ndiag{font-size:10px;color:#9aa;direction:rtl;min-height:14px;word-break:break-word}
