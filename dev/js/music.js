@@ -15,12 +15,12 @@ function musTick(){if(!ac||!mus.on||mus.own)return;while(mus.next<ac.currentTime
  mus.next+=60/104/4;mus.step=(mus.step+1)%32}}
 function musStart(){if(mus.timer||!AC())return;musBus();mus.next=ac.currentTime+.1;mus.timer=setInterval(musTick,90)}
 function $(id){return document.getElementById(id)}
-$('t_mus').onclick=()=>{mus.on=!mus.on;if(MB)MB.gain.value=mus.on?.3:0;if(mus.audio){mus.on?mus.audio.play():mus.audio.pause()}$('t_mus').textContent=mus.on?'موسيقى: شغالة':'موسيقى: مقفولة'};
+$('t_mus').onclick=()=>{mus.on=!mus.on;if(!mus.on&&typeof ashmaStop==='function')ashmaStop();if(MB)MB.gain.value=mus.on?.3:0;if(mus.audio){mus.on?mus.audio.play():mus.audio.pause()}$('t_mus').textContent=mus.on?'موسيقى: شغالة':'موسيقى: مقفولة'};
 $('t_own').onclick=()=>$('musfile').click();
 $('musfile').onchange=e=>{const fl=[...e.target.files];if(!fl.length)return;if(mus.own)mus.own.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});mus.own=fl.map(f=>URL.createObjectURL(f));mus.i=0;mus.on=1;if(MB)MB.gain.value=0;const a=mus.audio||(mus.audio=new Audio());a.volume=.7;
  const play=()=>{a.src=mus.own[mus.i];a.onloadedmetadata=()=>{try{a.currentTime=Math.min((a.duration||0)*.25,60)}catch(e){}};a.play().catch(()=>{});clearTimeout(mus.tm);mus.tm=setTimeout(next,15000)};
  const next=()=>{mus.i=(mus.i+1)%mus.own.length;play()};a.onended=next;play();$('t_mus').textContent='موسيقى: شغالة'};
 function addText(o){texts.push({x:o.x,y:o.y,t:0,s:o.s,c:'#fff'})}
 $('t_home').onclick=()=>{runId++;scene='menu'};
-$('t_exit').onclick=()=>{runId++;scene='menu';if(mus.audio)mus.audio.pause();if(MB)MB.gain.value=0;mus.on=0;$('t_mus').textContent='موسيقى: مقفولة'};
+$('t_exit').onclick=()=>{runId++;scene='menu';if(typeof ashmaStop==='function')ashmaStop();if(mus.audio)mus.audio.pause();if(MB)MB.gain.value=0;mus.on=0;$('t_mus').textContent='موسيقى: مقفولة'};
 $('t_re').onclick=()=>{if(scene!=='menu')start(lvl)};
