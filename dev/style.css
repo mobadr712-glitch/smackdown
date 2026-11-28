@@ -56,3 +56,5 @@ body.pvp:not(.pt) .b.big{width:52px;height:52px}
 }
 .pm-hint{color:#ffd166;font-size:14px;min-height:18px;text-align:center}
 .pm-card.on2{border-color:#06d6a0;background:#06d6a033}
+
+body:not(.tag) .b[data-k=tag]{display:none}
