@@ -16,11 +16,11 @@ function sfx(k){switch(k){
  case 'grab':noise(.12,'bandpass',300,900,.3,.02);thump(110,.1,.5);break;
  case 'bell':snd(1200,.8,'triangle',.12);setTimeout(()=>snd(1200,.8,'triangle',.1),250);break}}
 function cheer(v){noise(.9,'bandpass',700,1400,.22*v,.25);noise(.7,'highpass',2500,4000,.07*v,.2)}
-let ashmaA=null,ashmaT=0;
+let sndA={},ashmaT=0;
 function ashmaLoop(dt){if(scene!=='fight'||!P||!E){ashmaT=0;return}
- if(P.ch.snd!=='ashma'&&E.ch.snd!=='ashma')return;
+ const ks=[...new Set([P.ch.snd,E.ch.snd].filter(Boolean))];if(!ks.length)return;
  if(!mus.on)return;
  ashmaT-=dt;if(ashmaT>0)return;ashmaT=10;
- try{if(!ashmaA&&DATA.s&&DATA.s.ashma){ashmaA=new Audio(DATA.s.ashma);ashmaA.volume=.85}
-  if(ashmaA){ashmaA.currentTime=0;ashmaA.play().catch(()=>{});duck()}}catch(e){}}
-function ashmaStop(){try{if(ashmaA)ashmaA.pause()}catch(e){}}
+ try{ks.forEach(k=>{if(!sndA[k]&&DATA.s&&DATA.s[k]){sndA[k]=new Audio(DATA.s[k]);sndA[k].volume=.85}
+  if(sndA[k]){sndA[k].currentTime=0;sndA[k].play().catch(()=>{})}});duck()}catch(e){}}
+function ashmaStop(){try{Object.values(sndA).forEach(a=>a.pause())}catch(e){}}
