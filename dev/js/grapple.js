@@ -27,17 +27,18 @@ function startLock(a,d){if(rumBot)return false;if(!free(a)||!(free(d)||d.st==='b
  sfx('grab');addText({x:mid,y:GROUND-200,t:0,s:'قفل!',c:'#fff'});return true}
 function reverse(a,d){a.st='locked';a.t=0;a.g=null;d.st='lock';d.t=0;d.g={d:a,k:'lock',t:0,pick:.4+Math.random()*.35};a.rev=-1;
  a.face=d.x>a.x?1:-1;d.face=-a.face;sfx('block');shake=8;addFx((a.x+d.x)/2,GROUND-110,'#8ecae6',10);addText({x:(a.x+d.x)/2,y:GROUND-200,t:0,s:'ريفيرسال!',c:'#fff'});sayL(L2.rev);cheer(.6);crowdEx=1}
-function startMove(a,k){const g=a.g,d=g.d,D=MOVES[k];a.st='gm';a.t=0;a.g={d:d,k:k,t:0,D:D,hit:0};d.st='gd';d.t=0;if(k==='bomb')a.meter=0;
- spend(a,THROW_SC[k]||0);sfx('whoosh');addText({x:a.x,y:GROUND-230,t:0,s:MNAME[k],c:'#fff'});if(k==='bomb'){sayL(L2.fin)}else if(Math.random()<.5)sayL(L2.thr)}
+function tossOK(a){return rumOn&&((a.face>0&&a.x>=W-240)||(a.face<0&&a.x<=240))}
+function startMove(a,k){const g=a.g,d=g.d,D=MOVES[k];a.st='gm';a.t=0;a.g={d:d,k:k,t:0,D:D,hit:0};if(k==='side'&&tossOK(a)){a.g.toss=1;d.toss=1}d.st='gd';d.t=0;if(k==='bomb')a.meter=0;
+ spend(a,THROW_SC[k]||0);sfx('whoosh');addText({x:a.x,y:GROUND-230,t:0,s:a.g.toss?'فوق الحبل!!':MNAME[k],c:a.g.toss?'#ffd166':'#fff'});if(k==='bomb'){sayL(L2.fin)}else if(Math.random()<.5)sayL(L2.thr)}
 function stLock(a,dt){const g=a.g,d=g.d;g.t+=dt;if(!g||d.st!=='locked'){a.st='idle';return}a.vx=d.vx=0;
  if(d.ai&&d.rev>=0&&g.t>d.rev){reverse(a,d);return}
- if(a.ai&&g.t>g.pick){const tw=(a.ch.perso||DEF_PER).tw;let k;if(a.meter>=100)k='bomb';else k=wpick(tw);startMove(a,k);return}
+ if(a.ai&&g.t>g.pick){const tw=(a.ch.perso||DEF_PER).tw;let k;if(a.meter>=100)k='bomb';else k=(tossOK(a)&&Math.random()<.75)?'side':wpick(tw);startMove(a,k);return}
  if(g.t>1.1){d.vx=260*a.face;d.hp-=3;d.st='hit';d.t=0;a.st='idle';a.t=0;sfx('punch');addText({x:d.x,y:GROUND-170,t:0,s:'زقّة',c:'#fff'})}}
 function stMove(a,dt){const g=a.g,d=g.d;if(!g.D||d.st!=='gd'){a.st='idle';return}g.t+=dt;const u=Math.min(1,g.t/g.D.dur),m=g.D.fn(u);a.vx=0;d.vx=0;
- d.face=-a.face;d.x=Math.max(70,Math.min(W-70,a.x+a.face*m.dx));d.oy=-m.lift;d.rt=m.rt;
+ d.face=-a.face;d.x=g.toss?Math.max(-60,Math.min(W+60,a.x+a.face*m.dx*(1+2.6*u))):Math.max(70,Math.min(W-70,a.x+a.face*m.dx));d.oy=-m.lift;d.rt=m.rt;
  if(!g.hit&&u>=g.D.imp){g.hit=1;const big=g.k==='bomb'||g.k==='pslam';d.hp-=g.D.dmg*(.9+Math.random()*.2)*staMul(a);a.meter=Math.min(100,a.meter+16);d.meter=Math.min(100,d.meter+6);
   shake=big?22:14;sfx('slam');crowdEx=1;addFx(d.x,GROUND-20,'#ffd166',big?22:14);addText({x:d.x,y:GROUND-170,t:0,s:big?'بوووم!':'طخ!',c:'#fff'});shout();if(!a.ai)slams++;if(!a.ai){combo+=2;if(combo>maxCombo)maxCombo=combo}else combo=0;d.hitsTaken++;if(d.hp<=0)d.hp=0}
- if(u>=1){d.st='down';d.t=0;d.oy=0;d.rt=0;d.fd=g.D.fd;d.rot=.9;d.mash=0;a.st='idle';a.t=0;a.vx=-a.face*90;a.g=null;
+ if(u>=1){if(g.toss){d.hp=0;addText({x:Math.max(90,Math.min(W-90,d.x)),y:GROUND-200,t:0,s:'برّا الحلبة!',c:'#ffd166'})}d.st='down';d.t=0;d.oy=g.toss?-30:0;d.rt=0;d.fd=g.D.fd;d.rot=.9;d.mash=0;a.st='idle';a.t=0;a.vx=-a.face*90;a.g=null;
   if(!a.ai&&d.hp>0)say='تثبيت؟ دوس تثبيت وهيبدأ العد',sayT=2.5}}
 function stDown(f,dt){const hpk=1-f.hp/f.max;const need=(f.ai?2.0:2.3)+hpk*1.4;if(f.t>=need){f.st='idle';f.t=0;f.fd=0;f.cd=.5}}
 function cxOf(d){return d.x+(d.fd?1:-1)*d.face*55}
