@@ -1,9 +1,17 @@
 // ======== PORTRAIT MODE: square camera zoomed on the fighters, HUD in screen space, thumb-zone controls, DOM menu ========
 // Active when the window is taller than wide. Desktop/landscape keep the wide layout untouched.
 let camX=480,camW=560;
-function fitLayout(){const p=innerHeight>innerWidth*1.15;if(p!==PT){PT=p;document.body.classList.toggle('pt',p)}fitCanvas()}
-window.addEventListener('resize',fitLayout);window.addEventListener('orientationchange',()=>setTimeout(fitLayout,250));
-function ptCam(dt){if(!P||!E)return;const mid=(P.x+E.x)/2,d=Math.abs(P.x-E.x),tw=Math.max(540,Math.min(860,d+330)),k=Math.min(1,dt*5);
+function fitLayout(){const vv=window.visualViewport,vh=Math.round(vv?vv.height:innerHeight),vw=Math.round(vv?vv.width:innerWidth);const p=vh>vw*1.15;if(p!==PT){PT=p;document.body.classList.toggle('pt',p)}
+ const wrap=document.getElementById('wrap'),pad=document.getElementById('pad');
+ if(p){wrap.style.height=vh+'px';wrap.style.bottom='auto';
+  const padB=parseFloat(getComputedStyle(pad).paddingBottom)||50,gw=Math.min(0.58*vw,320),bsw=(gw-14)/3,minCtl=3*bsw+14+6+padB;
+  const ch=Math.min(1.15*vw,Math.max(0.8*vw,vh-minCtl)),ctl=vh-ch,bs=Math.max(44,Math.min(bsw,(ctl-6-padB-14)/3));
+  PA=ch/vw;cv.style.aspectRatio='1/'+PA.toFixed(4);document.documentElement.style.setProperty('--bs',bs.toFixed(1)+'px');
+  const sk=Math.min(0.3*vw,3*bs+14,170);document.documentElement.style.setProperty('--sk',sk.toFixed(1)+'px')}
+ else{wrap.style.height=vh+'px';wrap.style.bottom='auto';cv.style.aspectRatio=''}
+ fitCanvas()}
+window.addEventListener('resize',fitLayout);if(window.visualViewport)visualViewport.addEventListener('resize',fitLayout);window.addEventListener('orientationchange',()=>setTimeout(fitLayout,250));
+function ptCam(dt){if(!P||!E)return;const mid=(P.x+E.x)/2,d=Math.abs(P.x-E.x),tw=Math.max(Math.min(540,540/PA),Math.min(860,d+330)),k=Math.min(1,dt*5);
  camX+=(mid-camX)*k;camW+=(tw-camW)*k;const z=W/camW,x0=Math.max(-40,Math.min(W+40-camW,camX-camW/2)),y0=560-camW*PA;
  g.setTransform(CS*z,0,0,CS*z,-x0*CS*z,-y0*CS*z)}
 function ptBegin(dt){g.setTransform(CS,0,0,CS,0,0);g.fillStyle='#0a0c14';g.fillRect(0,0,W,W*PA);
@@ -18,7 +26,7 @@ function ptHUD(){g.setTransform(CS,0,0,CS,0,0);const S=W;
  pbar(22,44,380,26,P.hp/P.max,'#06d6a0',false);pbar(S-402,44,380,26,E.hp/E.max,'#ef476f',true);
  pbar(22,82,260,16,P.sta/100,P.sta<STA.lo?'#ef476f':'#f4a261',false);pbar(S-282,82,260,16,E.sta/100,E.sta<STA.lo?'#ef476f':'#f4a261',true);
  pbar(22,108,260,10,P.meter/100,P.meter>=50?'#ffd166':'#118ab2',false);
- txt(mmss(MATCH-fightT),S/2,58,54,fightT>MATCH-20?'#ef476f':'#fff');txt('الجولة '+(lvl+1)+' / '+LEVELS.length,S/2,92,24,'#8ecae6');
+ txt(mmss(MATCH-fightT),S/2,50,50,fightT>MATCH-20?'#ef476f':'#fff');txt('الجولة '+(lvl+1)+' من '+LEVELS.length,S/2,100,22,'#8ecae6');
  txt(LEVELS[lvl].ch.txt,S/2,170,26,'#ffd166');
  {const h=hintTxt();if(h&&scene==='fight')txt(h,S/2,210,30,'#06d6a0')}
  if(sayT>0){g.globalAlpha=Math.min(1,sayT*2);txt(say,S/2,252,34,'#fff');g.globalAlpha=1}
