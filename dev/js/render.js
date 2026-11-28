@@ -7,7 +7,7 @@ const STAND=[];(function(){let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147
  [[1,13,1],[2,7,2],[3,20,0],[4,5,2],[5,15,1]].forEach(([row,k,sg])=>{at(row,k).sign=sg})})();
 let crowdEx=0,vig,VB=[],voT=6,voLast=0;
 const VOT=['يا دين أمي!','ده فشخه!','فحل وقدوه، أقسم بالله!'];let voTxt='',voTxtT=0;
-function loadVO(){try{AC();DATA.v.forEach((u,i)=>{const bin=atob(u.split(',')[1]),by=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)by[k]=bin.charCodeAt(k);ac.decodeAudioData(by.buffer,b=>{VB[i]=b},()=>{})})}catch(e){}}
+function loadVO(){try{AC();DATA.v.forEach((u,i)=>{fetch(u).then(r=>r.arrayBuffer()).then(ab=>ac.decodeAudioData(ab,b=>{VB[i]=b},()=>{})).catch(()=>{})})}catch(e){}}
 function shout(i){try{if(!ac||!VB.length)return;if(i==null){const L=VB.map((b,k)=>b?k:-1).filter(k=>k>=0);if(!L.length)return;i=L[Math.random()*L.length|0]}if(!VB[i]||time-voLast<3.5)return;voLast=time;const src=ac.createBufferSource();src.buffer=VB[i];const gn=ac.createGain();gn.gain.value=1;src.connect(gn).connect(ac.destination);src.start();voTxt=VOT[i];voTxtT=1.8;cheer(.5);duck()}catch(e){}}
 
 function mkVig(){vig=document.createElement('canvas');vig.width=W;vig.height=H;const x=vig.getContext('2d');const r=x.createRadialGradient(W/2,H*.5,H*.35,W/2,H*.5,H*.95);r.addColorStop(0,'#0000');r.addColorStop(1,'#000b');x.fillStyle=r;x.fillRect(0,0,W,H)}
