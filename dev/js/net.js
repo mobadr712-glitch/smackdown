@@ -5,8 +5,13 @@ const NK=['left','right','punch','kick','slam','block','upper','hb','fly','grab'
 const NSKIP={ch:1,img:1,pose:1,goal:1,g:1,wp:1};
 const NSOFT={x:1};            // blended, never snapped (when close)
 const NSTATE=['st','t','did','vx','rot','air','cd','run','talk','oy','rt','fd','toss','face','gasp'];
-const NCODE='ABCDEFGHJKLMNPQRSTUVWXYZ',NPREF='smkdn-';
-function nrand(){let s='';for(let i=0;i<4;i++)s+=NCODE[Math.floor(Math.random()*NCODE.length)];return s}
+const NCODE='0123456789',NPREF='smkdn-',NLEN=5;
+const NCFG={config:{iceCandidatePoolSize:4,iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},
+ {urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},{urls:'turn:us-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
+function nNorm(c){return String(c||'').replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u06f0-\u06f9]/g,d=>d.charCodeAt(0)-0x6f0).replace(/[^0-9]/g,'')}
+function nLink(code){return location.origin+location.pathname+'?room='+code}
+function nrand(){let s='';for(let i=0;i<NLEN;i++)s+=NCODE[Math.floor(Math.random()*NCODE.length)];return s}
 function nfighter(f){const o={};for(const k in f){if(NSKIP[k])continue;const v=f[k];if(v===null||typeof v==='number'||typeof v==='string'||typeof v==='boolean')o[k]=v}
  if(f.g){const g={};for(const k in f.g){if(k==='d'||k==='D')continue;const v=f.g[k];if(typeof v==='number'||typeof v==='string'||typeof v==='boolean')g[k]=v}o.g=g}else o.g=null;
  o.wp=f.wp?JSON.parse(JSON.stringify(f.wp)):null;return o}
@@ -48,35 +53,49 @@ function nWire(conn){net.conn=conn;
  conn.on('data',netMsg);
  conn.on('close',()=>{if(net&&net.conn===conn)netLeave('صاحبك فصل')});
  conn.on('error',()=>{if(net&&net.conn===conn)netLeave('حصلت مشكلة في الاتصال')})}
-function netHost(tries){if(typeof Peer==='undefined'){nStatus('مكتبة الأونلاين مش شغالة');return}
- netLeave();net={host:true,code:nrand(),hPick:nPick,gPick:(nPick+1)%CHARS.length,sn:0,lk:0,status:'بنعمل الغرفة...'};nUI();
- const n=net,p=new Peer(NPREF+n.code);n.peer=p;
- p.on('open',()=>{if(net===n){n.status='الكود: '+n.code+'  ابعته لصاحبك واستنى';nUI()}});
+function netHost(tries,keep){if(typeof Peer==='undefined'){nStatus('مكتبة الأونلاين مش شغالة');return}
+ const code=keep||nrand();netLeave();net={host:true,code,hPick:nPick,gPick:(nPick+1)%CHARS.length,sn:0,lk:0,status:'بنعمل الغرفة...',rc:0};nUI();
+ const n=net,p=new Peer(NPREF+n.code,NCFG);n.peer=p;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{n.wl=w}).catch(()=>{})}catch(e){}
+ p.on('open',()=>{if(net===n){n.rc=0;n.status='الكود: '+n.code+'  ابعت اللينك لصاحبك واستنى (خلي الصفحة مفتوحة)';nUI()}});
+ p.on('disconnected',()=>{if(net!==n||n.conn&&n.conn.open)return;n.status='الاتصال بالسيرفر اتقطع، بنرجعه...';nUI();setTimeout(()=>nHostBack(n),1500)});
  p.on('connection',c=>{if(net!==n)return;if(n.conn&&n.conn.open){c.close();return}nWire(c)});
- p.on('error',e=>{if(net!==n)return;if(e.type==='unavailable-id'&&(tries||0)<4){netHost((tries||0)+1);return}
+ p.on('error',e=>{if(net!==n)return;if(e.type==='unavailable-id'&&(tries||0)<4){netHost((tries||0)+1,keep?null:null);return}
+  if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){if(n.rc<30){n.status='السيرفر مش متاح، بنحاول تاني...';nUI();setTimeout(()=>nHostBack(n),2500);return}}
   netLeave(e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'سيرفر الأونلاين مش متاح دلوقتي، جرب بعد شوية':'مش قادر يعمل الغرفة ('+e.type+')')})}
-function netJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){nStatus('اكتب الكود (4 حروف)');return}
+function nHostBack(n){if(net!==n||!n.peer||n.conn&&n.conn.open)return;n.rc++;try{if(n.peer.destroyed){netHost(0,n.code)}else if(n.peer.disconnected){n.peer.reconnect()}}catch(e){}}
+function nWake(){if(!net||!net.host||!net.peer)return;if(net.conn&&net.conn.open)return;if(net.peer.destroyed||net.peer.disconnected)nHostBack(net)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nWake()});window.addEventListener('pageshow',nWake);window.addEventListener('online',nWake);
+setInterval(nWake,4000);
+function netJoin(code,att){code=nNorm(code);if(code.length!==NLEN){nStatus('اكتب الكود ('+NLEN+' أرقام)');return}
  if(typeof Peer==='undefined'){nStatus('مكتبة الأونلاين مش شغالة');return}
- netLeave();net={host:false,code,hPick:0,gPick:nPick,sn:0,lk:0,status:'بنوصل بالغرفة '+code+'...'};nUI();
- const n=net,p=new Peer();n.peer=p;
+ att=att||1;const old=att>1&&net&&!net.host?net:null;if(!old)netLeave();
+ net={host:false,code,hPick:0,gPick:nPick,sn:0,lk:0,status:'بنوصل بالغرفة '+code+'...'+(att>1?' (محاولة '+att+')':'')};nUI();
+ const n=net,p=new Peer(NCFG);n.peer=p;
+ const retry=(why)=>{if(net!==n)return;if(att<5){try{p.destroy()}catch(e){}n.dead=1;net=null;setTimeout(()=>{netJoin(code,att+1)},1800);nShow('الغرفة لسه مش ظاهرة، بنحاول تاني... ('+att+'/5)')}else netLeave(why)};
  p.on('open',()=>{if(net!==n)return;const c=p.connect(NPREF+code,{reliable:true,serialization:'json'});nWire(c);
-  setTimeout(()=>{if(net===n&&!(n.conn&&n.conn.open))netLeave('مش قادر يوصل. اتأكد من الكود أو جرب تاني')},15000)});
- p.on('error',e=>{if(net!==n)return;netLeave(e.type==='peer-unavailable'?'الكود غلط أو الغرفة اتقفلت':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'سيرفر الأونلاين مش متاح دلوقتي':'مش قادر يوصل ('+e.type+')')})}
+  c.on('iceStateChanged',st=>{if(net===n&&!n.conn.open&&(st==='failed'))netLeave('الشبكة منعت الاتصال المباشر ومفيش مسار بديل. جرب واي فاي تاني أو داتا، أو صاحبك يعمل الغرفة من شبكة تانية')});
+  setTimeout(()=>{if(net===n&&!(n.conn&&n.conn.open))netLeave('الاتصال اتأخر أوي. الغرفة مفتوحة عند صاحبك؟ لو آه، الشبكة ممكن تكون مانعة الاتصال، جرب داتا بدل الواي فاي أو العكس')},30000)});
+ p.on('error',e=>{if(net!==n)return;if(e.type==='peer-unavailable')retry('الكود غلط أو صاحبك قفل الصفحة أو الموبايل نايم عنده. اتأكد إنه فاتح الصفحة وجرب تاني');
+  else netLeave(e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'سيرفر الأونلاين مش متاح دلوقتي':'مش قادر يوصل ('+e.type+')')})}
 // ---- tiny DOM UI
 let nPick=0,nEl=null;
 function nStatus(s){if(net)net.status=s;else if(nEl)nEl.querySelector('#nstat').textContent=s}
 function nShow(msg){nBuild();nEl.style.display='flex';nEl.querySelector('#nstat').textContent=msg||''}
 function nHide(){if(nEl)nEl.style.display='none'}
 function nBuild(){if(nEl)return;nEl=document.createElement('div');nEl.id='netui';
- nEl.innerHTML='<div class="nbox"><h3>أونلاين 1×1</h3><div id="ngrid"></div><div class="nrow"><button id="nhost">اعمل غرفة</button><input id="ncode" maxlength="4" placeholder="الكود" autocomplete="off" autocapitalize="characters"><button id="njoin">ادخل</button></div><div id="nstat"></div><div class="nrow"><button id="ngo" style="display:none">ابدأ اللعب</button><button id="nclose">اقفل</button></div><div id="nnote">الاتنين لازم يفتحوا نفس اللينك. التحكم زي اللعب العادي.</div></div>';
+ nEl.innerHTML='<div class="nbox"><h3>أونلاين 1×1</h3><div id="ngrid"></div><div class="nrow"><button id="nhost">اعمل غرفة</button><input id="ncode" maxlength="8" inputmode="numeric" placeholder="الكود (5 أرقام)" autocomplete="off" ><button id="njoin">ادخل</button></div><div id="nstat"></div><div class="nrow"><button id="nshare" style="display:none">ابعت اللينك</button><button id="ngo" style="display:none">ابدأ اللعب</button><button id="nclose">اقفل</button></div><div id="nnote">ابعت اللينك لصاحبك وهو يدوس عليه ويدخل لوحده. صاحب الغرفة يسيب الصفحة مفتوحة. التحكم زي اللعب العادي.</div></div>';
  document.body.appendChild(nEl);const gr=nEl.querySelector('#ngrid');
  CHARS.forEach((c,i)=>{const d=document.createElement('div');d.className='nc';d.innerHTML='<img src="'+c.head+'" alt=""><span>'+c.name+'</span>';d.onclick=()=>{nPick=i;if(net){if(net.host){net.hPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'hp',i})}catch(e){}}else{net.gPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'pick',i})}catch(e){}}}nUI()};gr.appendChild(d)});
  nEl.querySelector('#nhost').onclick=()=>netHost(0);
  nEl.querySelector('#njoin').onclick=()=>netJoin(nEl.querySelector('#ncode').value);
  nEl.querySelector('#ngo').onclick=()=>netBegin();
+ nEl.querySelector('#nshare').onclick=()=>{if(!net||!net.host)return;const u=nLink(net.code),t='تعالى نلعب العتاولة البرجاوية! كود الغرفة: '+net.code;try{if(navigator.share){navigator.share({text:t,url:u}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(t+' '+u);net.status='اللينك اتنسخ، ابعته لصاحبك';nUI()}catch(e){net.status=u;nUI()}};
  nEl.querySelector('#nclose').onclick=()=>{netLeave();nHide()}}
 function nUI(){nBuild();nEl.style.display='flex';const me=net?(net.host?net.hPick:net.gPick):nPick,foe=net&&net.conn&&net.conn.open?(net.host?net.gPick:net.hPick):-1;
  nEl.querySelectorAll('.nc').forEach((d,i)=>{d.classList.toggle('on',i===me);d.classList.toggle('on2',i===foe)});
  if(net)nEl.querySelector('#nstat').textContent=net.status||'';
- nEl.querySelector('#ngo').style.display=net&&net.host&&net.conn&&net.conn.open?'':'none'}
+ nEl.querySelector('#ngo').style.display=net&&net.host&&net.conn&&net.conn.open?'':'none';nEl.querySelector('#nshare').style.display=net&&net.host&&!(net.conn&&net.conn.open)?'':'none'}
 (function(){const b=document.createElement('button');b.className='t';b.id='t_net';b.textContent='أونلاين';b.onclick=()=>{nUI();if(!net)nEl.querySelector('#nstat').textContent='اعمل غرفة وابعت الكود، أو اكتب كود صاحبك'};document.getElementById('tb').appendChild(b)})();
+
+(function(){try{const m=/[?&]room=([^&]+)/.exec(location.search);if(!m)return;const code=nNorm(decodeURIComponent(m[1]));if(code.length!==NLEN)return;
+ const go=()=>{if(typeof Peer==='undefined'){setTimeout(go,300);return}nUI();nEl.querySelector('#ncode').value=code;netJoin(code)};setTimeout(go,700)}catch(e){}})();
