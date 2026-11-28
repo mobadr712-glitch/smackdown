@@ -43,15 +43,17 @@ function upd(f,o,dt){
  const A=ATK[f.st];
  if(A){if(!f.did&&f.t>=A.hit){f.did=1;const d=(o.x-f.x)*f.face;if(d>-10&&d<A.reach+20)applyHit(f,o,f.st)}if(f.t>=A.d){f.st='idle';f.t=0}}
  if(f.st==='hit'&&f.t>.22){f.st='idle'}if(f.st==='taunt'&&f.t>1){f.st='idle'}
- if(f.st==='block'&&!(f.ai?f.bl>0:(pvp&&f===E?nk.block:keys.block))){f.st='idle'}
+ if(f.st==='block'&&!(f.ai?f.bl>0:KS(f).block)){f.st='idle'}
  if(f.st==='idle'||f.st==='walk'){if(f.ai){}}
 }
-function playerInput(dt){inputFor(P,keys,press,dt);for(const k in press)press[k]=0;
+function KS(f){return net?(f===P?(net.host?keys:rkeys):(net.host?rkeys:keys)):(pvp&&f===E?nk:keys)}
+function playerInput(dt){if(net){netPre();const pk=net.host?keys:rkeys,pp=net.host?press:rpress,ek=net.host?rkeys:keys,ep=net.host?rpress:press;inputFor(P,pk,pp,dt);inputFor(E,ek,ep,dt);for(const k in press)press[k]=0;for(const k in rpress)rpress[k]=0;return}
+ inputFor(P,keys,press,dt);for(const k in press)press[k]=0;
  if(pvp){inputFor(E,nk,np2,dt);for(const k in np2)np2[k]=0}}
 function inputFor(f,K,PR,dt){if(f.st==='ko'||scene!=='fight')return;const o=f===P?E:P;
  if(PR.tag&&tagOn){swapTag(f===P?0:1);return}
  if(!free(f)){grapInput(f,o,K,PR);return}
- if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(dbl.left||dbl.right))f.run=1;dbl.left=dbl.right=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f);f.st='walk'}
+ if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(K===keys?(dbl.left||dbl.right):K.dbl))f.run=1;if(K===keys)dbl.left=dbl.right=0;else K.dbl=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f);f.st='walk'}
   if(K.block&&free(f))setSt(f,'block');
   if(PR.pin)tryPin(f,o);else if(PR.punch)tryAtk(f,f.wp?'wpn':(f.run?'cline':'punch'));else if(PR.kick)tryAtk(f,'kick');else if(PR.slam)tryAtk(f,'slam');else if(PR.upper)tryAtk(f,'upper');else if(PR.hb)tryAtk(f,'hb');else if(PR.fly)tryAtk(f,'fly');else if(PR.grab)tryGrab(f,o);else if(PR.taunt)tryAtk(f,'taunt')}}
 const DEF_PER={agg:1,cdMul:1,taunt:0,wpn:1,wpUse:1,retreatMul:1,rev:0,blk:1,circle:1,erratic:1,w:{punch:1,kick:1,upper:1,hb:1,fly:1,slam:1,grab:1},tw:{suplex:1,ddt:1,pslam:1,side:1}};
