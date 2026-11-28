@@ -100,7 +100,7 @@ function drawRes(){g.fillStyle='#000b';g.fillRect(0,0,W,H);
  if(res.win){txt('التحدي: '+LEVELS[lvl].ch.txt,W/2,260,22,'#ffd166');txt(res.ch?'⭐ اتحقق':'مش اتحقق (جرّب تاني)',W/2,300,26,res.ch?'#ffd166':'#aaa')}
  txt(res.win?(lvl<LEVELS.length-1?'اضغط للمرحلة الجاية ▶':'خلصت اللعبة! اضغط للقائمة'):'اضغط عشان تعيد ↻',W/2,420,28,'#fff')}
 let banner2=0,endT=0,lastCnt=0;
-let mode3=false,u3=false;try{mode3=localStorage.getItem('sd3')==='1'}catch(e){}
+let mode3=false,u3=false;try{mode3=localStorage.getItem('sd3')!=='0'}catch(e){mode3=true}
 const c3=document.getElementById('c3');
 function tog3(){mode3=!mode3;try{localStorage.setItem('sd3',mode3?'1':'0')}catch(e){}if(mode3)init3()}
 function init3(){if(init3.d||!window.R3D)return;init3.d=1;R3D.init(c3)}
