@@ -71,3 +71,10 @@ body:not(.tag) .b[data-k=tag]{display:none}
 #nclose{background:#444!important;color:#fff!important}
 #ncode{width:90px;height:38px;text-align:center;font-size:20px;letter-spacing:4px;border-radius:8px;border:2px solid #fff6;background:#0008;color:#fff;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:auto}
 #nstat{min-height:22px;color:#06d6a0;font-weight:700;font-size:14px}#nnote{font-size:11px;color:#aaa}
+
+#stage{position:relative}
+#c3{display:none;position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;pointer-events:none}
+body.d3 #c3{display:block}
+body.d3 #c{background:transparent}
+#c{position:relative;z-index:1}
+body.pt #c3{bottom:auto}
