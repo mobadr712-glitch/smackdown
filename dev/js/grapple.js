@@ -20,7 +20,7 @@ const MOVES={
  side:{dur:.9,dmg:16,imp:.62,fd:0,fn:u=>({dx:8+52*seg(u,.55,.7),lift:85*seg(u,0,.35)*(1-seg(u,.55,.7)),rt:-1.55*seg(u,0,.3)})},
  bomb:{dur:1.5,dmg:34,imp:.82,fd:0,fn:u=>({dx:20+46*seg(u,.72,.86),lift:190*seg(u,0,.5)*(1-seg(u,.72,.86)),rt:-.3*seg(u,0,.5)-1.25*seg(u,.72,.86)})}};
 const MNAME={suplex:'سوبليكس!',ddt:'دي دي تي!',pslam:'باوربومب!',side:'رمية جنب!',bomb:'القاضية!!'};
-function startLock(a,d){if(!free(a)||!(free(d)||d.st==='block')||inGS(a)||inGS(d))return false;
+function startLock(a,d){if(rumBot)return false;if(!free(a)||!(free(d)||d.st==='block')||inGS(a)||inGS(d))return false;
  a.face=d.x>a.x?1:-1;d.face=-a.face;const mid=(a.x+d.x)/2;a.x=mid-a.face*24;d.x=mid+a.face*24;a.vx=d.vx=0;
  a.st='lock';a.t=0;a.g={d:d,k:'lock',t:0,pick:.4+Math.random()*.35};d.st='locked';d.t=0;d.g=null;
  d.rev=d.ai?(Math.random()<.1+LEVELS[lvl].ai*.3+((d.ch.perso||DEF_PER).rev||0)?.15+Math.random()*.35:-1):-1;
@@ -41,7 +41,7 @@ function stMove(a,dt){const g=a.g,d=g.d;if(!g.D||d.st!=='gd'){a.st='idle';return
   if(!a.ai&&d.hp>0)say='تثبيت؟ دوس تثبيت وهيبدأ العد',sayT=2.5}}
 function stDown(f,dt){const hpk=1-f.hp/f.max;const need=(f.ai?2.0:2.3)+hpk*1.4;if(f.t>=need){f.st='idle';f.t=0;f.fd=0;f.cd=.5}}
 function cxOf(d){return d.x+(d.fd?1:-1)*d.face*55}
-function startGround(a,d){if(!free(a)||d.st!=='down'||Math.abs(a.x-cxOf(d))>150)return false;
+function startGround(a,d){if(rumBot)return false;if(!free(a)||d.st!=='down'||Math.abs(a.x-cxOf(d))>150)return false;
  a.face=cxOf(d)>a.x?1:-1;a.st='gh';a.t=0;a.g={d:d,k:d.fd?'armbar':'head',t:0,tick:0};d.st='held';d.t=0;sfx('grab');sayL(L2.gr);
  addText({x:a.x,y:GROUND-200,t:0,s:d.fd?'قفل دراع!':'قفل راس!',c:'#fff'});return true}
 function stHold(a,dt){const g=a.g,d=g.d;if(d.st!=='held'){a.st='idle';a.g=null;return}g.t+=dt;g.tick+=dt;a.vx=d.vx=0;
@@ -50,7 +50,7 @@ function stHold(a,dt){const g=a.g,d=g.d;if(d.st!=='held'){a.st='idle';a.g=null;r
  if(a.ai&&g.t>.9&&g.t<.95&&d.hp<d.max*.8&&Math.random()<.6){tryPin(a,d);return}
  if(d.ai)g.t+=dt*.25;
  if(g.t>=2.3||d.hp<=0){a.st='idle';a.t=0;a.g=null;d.st='down';d.t=.9;a.cd=.4}}
-function tryPin(a,d){if(!(a.st==='gh'||free(a))||!(d.st==='down'||d.st==='held')||Math.abs(a.x-cxOf(d))>160)return false;
+function tryPin(a,d){if(rumBot)return false;if(!(a.st==='gh'||free(a))||!(d.st==='down'||d.st==='held')||Math.abs(a.x-cxOf(d))>160)return false;
  a.face=cxOf(d)>a.x?1:-1;a.st='pin';a.t=0;a.g=null;d.st='pinned';d.t=0;d.ko=0;pg={a:a,d:d,t:0,cnt:0,ri:0};sfx('grab');sayL(L2.pin);return true}
 function stPin(a,dt){const p=pg;if(!p||p.a!==a)return;const d=p.d;if(d.st!=='pinned'){pg=null;a.st='idle';return}p.t+=dt;a.vx=d.vx=0;
  a.x+=(cxOf(d)-a.face*12-a.x)*Math.min(1,dt*10);
@@ -70,7 +70,7 @@ function grapInput(f,o,K,PR){const any=PR.punch||PR.kick||PR.slam||PR.upper||PR.
  if(f.st==='held'){if(any&&o.g)o.g.t+=.4;return}
  if(f.st==='pinned'){if(any&&pg)f.ko=(f.ko||0)+1;return}
  if(f.st==='gh'){if(PR.pin)tryPin(f,o);return}}
-function tryGrab(f,o){const dx=Math.abs(o.x-f.x);
+function tryGrab(f,o){if(rumBot)return false;const dx=Math.abs(o.x-f.x);
  if(o.st==='down'&&Math.abs(f.x-cxOf(o))<150)return startGround(f,o);
  if((free(o)||o.st==='block')&&dx<100)return startLock(f,o);
  if(pickAt(f))return true;
