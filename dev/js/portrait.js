@@ -30,6 +30,7 @@ function ptHUD(){g.setTransform(CS,0,0,CS,0,0);const S=W;
  if(pvp)pbar(S-282,108,260,10,E.meter/100,E.meter>=50?'#ffd166':'#118ab2',true);
  txt(mmss(MATCH-fightT),S/2,50,50,fightT>MATCH-20?'#ef476f':'#fff');if(!pvp)txt('الجولة '+(lvl+1)+' من '+LEVELS.length,S/2,100,22,'#8ecae6');
  txt(pvp?'لاعبين اثنين':LEVELS[lvl].ch.txt,S/2,170,26,'#ffd166');
+ if(tagOn){if(benchP)txt('شريكك: '+benchP.ch.name+' '+Math.round(Math.max(0,benchP.hp)/benchP.max*100)+'%',22,142,20,benchP.hp>0?'#8ecae6':'#888','left');if(benchE)txt('شريكه: '+benchE.ch.name+' '+Math.round(Math.max(0,benchE.hp)/benchE.max*100)+'%',S-22,142,20,benchE.hp>0?'#f4a6a6':'#888','right')}
  {const h=hintTxt();if(h&&scene==='fight')txt(h,S/2,210,30,'#06d6a0')}
  if(sayT>0){g.globalAlpha=Math.min(1,sayT*2);txt(say,S/2,252,34,'#fff');g.globalAlpha=1}
  if(scene==='result'){g.fillStyle='#000b';g.fillRect(0,0,S,S*PA)}
@@ -53,14 +54,14 @@ function bindK(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();if
  m.innerHTML='<div class="pm-t">العتاولة البرجاوية</div><div class="pm-s">الوضع</div><div id="pm-m"></div><div class="pm-s">اختار مصارعك</div><div id="pm-c"></div><div class="pm-s">الحلبة</div><div id="pm-a"></div><div id="pm-go" class="pm-go"></div><div class="pm-hint" id="pm-hint"></div><div class="pm-h">جولة '+'<span id="pm-l"></span></div>';
  document.body.appendChild(m);
  const c=document.getElementById('pm-c');CHARS.forEach((ch,i)=>{const d=document.createElement('div');d.className='pm-card';d.innerHTML='<img src="'+ch.head+'" alt=""><span>'+ch.name+'</span>';d.addEventListener('pointerdown',e=>{e.preventDefault();if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;ptMenuRefresh()});c.appendChild(d)});
- const mm=document.getElementById('pm-m');['ضد الكمبيوتر','لاعبين اثنين'].forEach((n,i)=>{const d=document.createElement('div');d.className='pm-chip';d.textContent=n;d.addEventListener('pointerdown',e=>{e.preventDefault();pvp=!!i;pickTurn=0;document.body.classList.toggle('pvp',pvp);ptMenuRefresh()});mm.appendChild(d)});
+ const mm=document.getElementById('pm-m');['ضد الكمبيوتر','لاعبين اثنين','تاج 2×2'].forEach((n,i)=>{const d=document.createElement('div');d.className='pm-chip';d.textContent=n;d.addEventListener('pointerdown',e=>{e.preventDefault();if(i===2){tagSel=!tagSel;ptMenuRefresh();return}pvp=!!i;pickTurn=0;document.body.classList.toggle('pvp',pvp);ptMenuRefresh()});mm.appendChild(d)});
  const a=document.getElementById('pm-a');['الدوّار','العمارات','رويال روك جيم','عشوائي'].forEach((n,i)=>{const d=document.createElement('div');d.className='pm-chip';d.textContent=n;d.addEventListener('pointerdown',e=>{e.preventDefault();arenaSel=i<3?i:-1;ptMenuRefresh()});a.appendChild(d)});
  document.getElementById('pm-go').addEventListener('pointerdown',e=>{e.preventDefault();
   if(pvp&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&PT){document.getElementById('pm-hint').textContent='دوّر الموبايل بالعرض عشان تلعبوا اتنين على نفس الشاشة';return}
   start(0>lvl?0:lvl)})})();
 function ptMenuRefresh(){document.querySelectorAll('.pm-card').forEach((d,i)=>{d.classList.toggle('on',i===sel);d.classList.toggle('on2',pvp&&i===sel2)});
  document.querySelectorAll('#pm-a .pm-chip').forEach((d,i)=>d.classList.toggle('on',(arenaSel<0?3:arenaSel)===i));
- document.querySelectorAll('#pm-m .pm-chip').forEach((d,i)=>d.classList.toggle('on',(pvp?1:0)===i));
+ document.querySelectorAll('#pm-m .pm-chip').forEach((d,i)=>d.classList.toggle('on',i===2?!!tagSel:(pvp?1:0)===i));
  document.getElementById('pm-go').textContent=pvp?'يلا! لاعب 1 ضد لاعب 2':'يلا نبدأ: '+LEVELS[0>lvl?0:lvl].name;document.getElementById('pm-l').textContent=((0>lvl?0:lvl)+1)+' / '+LEVELS.length;
  const bg=DATA.a[arenaSel<0?2:arenaSel];document.getElementById('pmenu').style.backgroundImage='linear-gradient(#000b,#000d),url('+bg+')'}
 fitLayout();
