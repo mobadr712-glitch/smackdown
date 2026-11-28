@@ -9,6 +9,7 @@ function fitLayout(){const vv=window.visualViewport,vh=Math.round(vv?vv.height:i
   PA=ch/vw;cv.style.aspectRatio='1/'+PA.toFixed(4);document.documentElement.style.setProperty('--bs',bs.toFixed(1)+'px');
   const sk=Math.min(0.3*vw,3*bs+14,170);document.documentElement.style.setProperty('--sk',sk.toFixed(1)+'px')}
  else{wrap.style.height=vh+'px';wrap.style.bottom='auto';cv.style.aspectRatio=''}
+ {const pm=document.getElementById('pmenu');if(pm){pm._s=undefined;if(!p)pm.style.display='none'}}
  fitCanvas()}
 window.addEventListener('resize',fitLayout);if(window.visualViewport)visualViewport.addEventListener('resize',fitLayout);window.addEventListener('orientationchange',()=>setTimeout(fitLayout,250));
 function ptCam(dt){if(!P||!E)return;const mid=(P.x+E.x)/2,d=Math.abs(P.x-E.x),tw=Math.max(Math.min(540,540/PA),Math.min(860,d+330)),k=Math.min(1,dt*5);
@@ -48,7 +49,7 @@ function bindK(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();if
  st.addEventListener('pointermove',e=>{if(act)mv(e)});['pointerup','pointercancel'].forEach(n=>st.addEventListener(n,rel))})();
 // ---- menu (DOM, big touch targets)
 (function buildMenu(){const m=document.createElement('div');m.id='pmenu';m.style.display='none';
- m.innerHTML='<div class="pm-t">الضربة الساخرة</div><div class="pm-s">اختار مصارعك</div><div id="pm-c"></div><div class="pm-s">الحلبة</div><div id="pm-a"></div><div id="pm-go" class="pm-go"></div><div class="pm-h">جولة '+'<span id="pm-l"></span></div>';
+ m.innerHTML='<div class="pm-t">العتاولة البرجاوية</div><div class="pm-s">اختار مصارعك</div><div id="pm-c"></div><div class="pm-s">الحلبة</div><div id="pm-a"></div><div id="pm-go" class="pm-go"></div><div class="pm-h">جولة '+'<span id="pm-l"></span></div>';
  document.body.appendChild(m);
  const c=document.getElementById('pm-c');CHARS.forEach((ch,i)=>{const d=document.createElement('div');d.className='pm-card';d.innerHTML='<img src="'+ch.head+'" alt=""><span>'+ch.name+'</span>';d.addEventListener('pointerdown',e=>{e.preventDefault();sel=i;ptMenuRefresh()});c.appendChild(d)});
  const a=document.getElementById('pm-a');['الدوّار','العمارات','رويال روك جيم','عشوائي'].forEach((n,i)=>{const d=document.createElement('div');d.className='pm-chip';d.textContent=n;d.addEventListener('pointerdown',e=>{e.preventDefault();arenaSel=i<3?i:-1;ptMenuRefresh()});a.appendChild(d)});
