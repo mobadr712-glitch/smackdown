@@ -1,6 +1,6 @@
 // ---- fighter
 function mk(ch,x,face,hp,isAI){return{ch,x,face,hp,max:hp,meter:0,sta:100,staT:0,gasp:0,vx:0,st:'idle',t:0,did:0,ai:isAI,pose:null,rot:0,cd:0,hitsTaken:0,tw:0,talk:0,air:0,g:null,oy:0,rt:0,fd:0,wp:null,run:0,goal:null,ko:0}}
-let maxCombo=0,P,E,lvl=0,scene='menu',sel=0,time=0,fx=[],texts=[],shake=0,say='',sayT=0,fightT=0,combo=0,slams=0,res=null,flash=0;
+let hitFl=0,lastLow=-99,maxCombo=0,P,E,lvl=0,scene='menu',sel=0,time=0,fx=[],texts=[],shake=0,say='',sayT=0,fightT=0,combo=0,slams=0,res=null,flash=0;
 let runId=0;
 function start(l){runId++;maxCombo=0;lvl=l;const L=LEVELS[l];const oi=(sel+1+L.opp)%CHARS.length;
  P=mk(CHARS[sel],300,1,100,false);E=mk(CHARS[oi===sel?(oi+1)%CHARS.length:oi],660,-1,L.hp,true);
@@ -18,6 +18,10 @@ function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(
   d.hp-=dmg;d.vx=A.kb*a.face;setSt(d,'hit');d.hitsTaken++;if(type==='wpn'&&a.wp){a.wp.h--;if(a.wp.h<=0){a.wp=null;addText({x:a.x,y:GROUND-200,t:0,s:'اتكسر!',c:'#fff'})}}if(type==='slam'||type==='grab'||type==='cline'||type==='fly'||(type==='wpn'&&Math.random()<.5)){d.st='down';d.t=0;d.fd=Math.random()<.35?1:0;d.air=0;d.ko=0}a.meter=Math.min(100,a.meter+A.m);d.meter=Math.min(100,d.meter+4);
   shake=type==='slam'?18:7;sfx(type==='slam'?'slam':type==='punch'?'punch':'kick');crowdEx=1;if(type==='slam'||type==='upper'||type==='grab'||Math.random()<.12)shout();a.talk=.7;d.talk=.9;if(type==='upper')d.air=.45;if(type==='grab'){d.air=.45;addText({x:d.x,y:GROUND-210,t:0,s:'رمية!',c:'#fff'})}addFx(d.x,GROUND-110,'#ffd166',type==='slam'?18:9);
   addText({x:d.x,y:GROUND-170,t:0,s:type==='slam'?'بوووم!':pick(['باخ!','آخ','تاخ!','طخ']),c:'#fff'});
+  addText({x:d.x+(Math.random()-.5)*40,y:GROUND-235,t:0,s:'\u202D-'+Math.round(dmg)+'\u202C',col:dmg>=20?'#ff3b3b':'#ffb703',z:Math.min(60,26+dmg*1.2)});
+  if(d===P){hitFl=.28}
+  if(d===P&&P.hp>0&&P.hp/P.max<.25&&time-lastLow>9){lastLow=time;say=pick(LINES2.low);sayT=2.2}
+  else if(d===P&&a.ai&&Math.random()<.05){say=pick(LINES2.rare);sayT=2.2}
   if(!a.ai){combo++;if(combo>maxCombo)maxCombo=combo;if(type==='slam')slams++}else{combo=0}
   if(a.ai===false&&Math.random()<.35){say=pick(LINES.hit);sayT=1.8}
   if(d.hp<=0){d.hp=0;d.st='ko';d.t=0;shake=24;say=pick(LINES.ko);sayT=3;sfx('ko');sfx('whistle');setTimeout(()=>shout(),500)}}}
@@ -56,3 +60,5 @@ function aiThink(dt){const f=E,L=LEVELS[lvl];if(f.st==='ko'||scene!=='fight')ret
   if(P.st==='punch'||P.st==='kick'||P.st==='slam'){if(d<110&&f.st==='idle'&&Math.random()<L.ai*.04){setSt(f,'block');f.bl=.45}}
  }
  if(!inGS(f)&&f.st!=='down')f.face=P.x>f.x?1:-1}
+
+const LINES2={low:['صحصح يا بطل، الجمهور بيتفرج!','دمك خف أوي، تعبان؟','ده انت قربت تنام!','الحكم بيجهز العد عليك'],rare:['ضربة تتحط في متحف الفشل','اللقطة دي هتتعمل ميم','حتى الحكم ضحك']};
