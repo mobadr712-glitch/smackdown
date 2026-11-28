@@ -5,7 +5,7 @@
 // retreatMul=retreat tendency, rev=reversal bonus, blk=block reflex, circle=circle speed, erratic=direction-change rate,
 // w=strike weights (punch/kick/upper/hb/fly/slam/grab), tw=throw weights (suplex/ddt/pslam/side)
 const CHARS=[
- {id:'p1',name:'الاقرع الشرس',color:'#8d99a6',skin:'#e0a98a',head:DATA.f[0],
+ {id:'p1',name:'الاقرع الشرس',color:'#8d99a6',skin:'#e0a98a',head:DATA.f[0],snd:'aqra3',
   perso:{agg:1.15,cdMul:.8,taunt:.03,wpn:.4,wpUse:.6,retreatMul:.4,rev:0,blk:.5,circle:.8,erratic:1,
    w:{punch:3,kick:1.2,upper:2.2,hb:2.4,fly:.3,slam:1.8,grab:.5},tw:{suplex:2,ddt:1,pslam:3,side:1}}},
  {id:'p2',name:'الجمجم الفحل',color:'#f1f1f1',skin:'#d9a07a',head:DATA.f[1],
