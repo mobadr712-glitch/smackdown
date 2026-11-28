@@ -1,5 +1,5 @@
 function stepG(dt){if(scene!=='fight')return;
- if(free(P))P.face=E.x>P.x?1:-1;
+ if(free(P))P.face=E.x>P.x?1:-1;if(pvp&&free(E))E.face=P.x>E.x?1:-1;
  [[P,E],[E,P]].forEach(([f,o])=>{if(f.st==='lock')stLock(f,dt);else if(f.st==='gm')stMove(f,dt);else if(f.st==='pin')stPin(f,dt);else if(f.st==='gh')stHold(f,dt);else if(f.st==='down')stDown(f,dt)});
  if(fightT>=MATCH&&P.hp>0&&E.hp>0){const lo=P.hp/P.max<=E.hp/E.max?P:E;lo.hp=0;pinWin=1;say='الوقت خلص: قرار الحكام',sayT=3;sfx('whistle')}}
 function drawItems(){items.forEach(it=>{const x=it.x,y=GROUND+2;g.fillStyle='#0006';g.beginPath();g.ellipse(x,y+4,22,5,0,0,7);g.fill();
