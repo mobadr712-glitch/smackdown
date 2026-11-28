@@ -70,22 +70,23 @@ function drawHUD(){
  if(sayT>0){const a=Math.min(1,sayT*2);g.globalAlpha=a;const w=g.measureText(say).width;txt(say,W/2,110,24,'#fff');g.globalAlpha=1}
 }
 function menuLo(){arena=arenaSel>=0?arenaSel:2;drawBG();g.fillStyle='#000a';g.fillRect(0,0,W,H);
- CHARS.forEach((c,i)=>{const x=160+i*320,y=330;g.fillStyle=i===sel?'#ffd16644':'#ffffff14';g.fillRect(x-130,y-160,260,250);
-  if(i===sel){g.strokeStyle='#ffd166';g.lineWidth=4;g.strokeRect(x-130,y-160,260,250)}
-  if(pvp&&i===sel2){g.strokeStyle='#06d6a0';g.lineWidth=4;g.strokeRect(x-124,y-154,248,238)}
-  const f=mk(c,x,1,1);f.pose=target(f);f.x=x;g.save();g.translate(0,-70);drawF(f);g.restore()})}
+ CHARS.forEach((c,i)=>{const gx=120+(i%4)*240,gy=i<4?225:375;
+  g.fillStyle=i===sel?'#ffd16644':'#ffffff14';g.fillRect(gx-110,gy-70,220,140);
+  if(i===sel){g.strokeStyle='#ffd166';g.lineWidth=4;g.strokeRect(gx-110,gy-70,220,140)}
+  if(pvp&&i===sel2){g.strokeStyle='#06d6a0';g.lineWidth=4;g.strokeRect(gx-104,gy-64,208,128)}
+  const f=mk(c,gx,1,1);f.pose=target(f);f.x=gx;g.save();g.translate(gx*.42,gy+48-GROUND*.58);g.scale(.58,.58);drawF(f);g.restore()})}
 function menuTop(){
- txt('العتاولة البرجاوية',W/2,90,56,'#ffd166');txt(pvp?(pickTurn?'دور لاعب 2 يختار (أخضر)':'دور لاعب 1 يختار (دهبي)'):'اختار مصارعك (اضغط عليه)',W/2,135,22,'#fff');
- g.fillStyle=!pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2-220,146,210,30);g.fillStyle=pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2+10,146,210,30);
- g.strokeStyle=!pvp?'#ffd166':'#fff5';g.lineWidth=!pvp?3:1.5;g.strokeRect(W/2-220,146,210,30);
- g.strokeStyle=pvp?'#ffd166':'#fff5';g.lineWidth=pvp?3:1.5;g.strokeRect(W/2+10,146,210,30);
- txt('ضد الكمبيوتر',W/2-115,167,16,!pvp?'#ffd166':'#ddd');txt('لاعبين اثنين',W/2+115,167,16,pvp?'#ffd166':'#ddd');
- CHARS.forEach((c,i)=>txt((i===sel?'✔ ':'')+(pvp&&i===sel2?'◆ ':'')+c.name,160+i*320,405,i===sel||(pvp&&i===sel2)?24:20,i===sel?'#ffd166':(pvp&&i===sel2)?'#06d6a0':'#fff'));
- const AN=['الدوّار','العمارات','رويال روك جيم','تلقائي (عشوائي)'];txt('اختار الحلبة:',236,466,15,'#fff','right');
- for(let i=0;i<4;i++){const x0=250+i*110,on=(i<3?arenaSel===i:arenaSel===-1);if(i<3){const im=ARENAS[i];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x0,434,100,50)}else{g.fillStyle='#222';g.fillRect(x0,434,100,50);txt('تلقائي',x0+50,466,18,'#fff')}
-  g.strokeStyle=on?'#ffd166':'#fff5';g.lineWidth=on?4:1.5;g.strokeRect(x0,434,100,50);if(i<3)txt(AN[i],x0+50,500,on?14:12,on?'#ffd166':'#ddd')}
- txt(pvp?'يلا! لاعب 1 ضد لاعب 2 ▶':'ابدأ المرحلة '+(Math.min(lvl,LEVELS.length-1)+1)+'  ▶',W/2,530,26,'#06d6a0');
- let s=0;for(const k in stars)s+=stars[k];if(!pvp)txt('نجوم: '+s+' / '+LEVELS.length,W-20,535,15,'#ffd166','right')}
+ txt('العتاولة البرجاوية',W/2,64,46,'#ffd166');txt(pvp?(pickTurn?'دور لاعب 2 يختار (أخضر)':'دور لاعب 1 يختار (دهبي)'):'اختار مصارعك (اضغط عليه)',W/2,100,18,'#fff');
+ g.fillStyle=!pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2-220,112,210,30);g.fillStyle=pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2+10,112,210,30);
+ g.strokeStyle=!pvp?'#ffd166':'#fff5';g.lineWidth=!pvp?3:1.5;g.strokeRect(W/2-220,112,210,30);
+ g.strokeStyle=pvp?'#ffd166':'#fff5';g.lineWidth=pvp?3:1.5;g.strokeRect(W/2+10,112,210,30);
+ txt('ضد الكمبيوتر',W/2-115,133,16,!pvp?'#ffd166':'#ddd');txt('لاعبين اثنين',W/2+115,133,16,pvp?'#ffd166':'#ddd');
+ CHARS.forEach((c,i)=>{const gx=120+(i%4)*240,gy=i<4?225:375;txt((i===sel?'✔ ':'')+(pvp&&i===sel2?'◆ ':'')+c.name,gx,gy+58,17,i===sel?'#ffd166':(pvp&&i===sel2)?'#06d6a0':'#fff')});
+ const AN=['الدوّار','العمارات','رويال روك جيم','تلقائي (عشوائي)'];txt('اختار الحلبة:',240,488,13,'#fff','right');
+ for(let i=0;i<4;i++){const x0=250+i*110,on=(i<3?arenaSel===i:arenaSel===-1);if(i<3){const im=ARENAS[i];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x0,462,100,34)}else{g.fillStyle='#222';g.fillRect(x0,462,100,34);txt('تلقائي',x0+50,484,14,'#fff')}
+  g.strokeStyle=on?'#ffd166':'#fff5';g.lineWidth=on?4:1.5;g.strokeRect(x0,462,100,34);if(i<3)txt(AN[i],x0+50,512,on?12:11,on?'#ffd166':'#ddd')}
+ txt(pvp?'يلا! لاعب 1 ضد لاعب 2 ▶':'ابدأ المرحلة '+(Math.min(lvl,LEVELS.length-1)+1)+'  ▶',W/2,536,22,'#06d6a0');
+ let s=0;for(const k in stars)s+=stars[k];if(!pvp)txt('نجوم: '+s+' / '+LEVELS.length,W-16,22,14,'#ffd166','right')}
 function drawRes(){g.fillStyle='#000b';g.fillRect(0,0,W,H);
  if(res.pv){const nm=(res.w===0?P:E).ch.name;txt(nm+' كسب! 🏆',W/2,200,54,'#ffd166');txt(res.line,W/2,260,24,'#fff');txt('جولة جديدة كمان ثواني...',W/2,400,26,'#fff');return}
  txt(res.win?'كسبت!':'خسرت 😅',W/2,150,60,res.win?'#06d6a0':'#ef476f');
@@ -136,8 +137,9 @@ function finish(){
 
 function tap(){if(scene==='menu')start(0>lvl?0:lvl);else if(scene==='result'){if(res.pv){start(lvl);return}if(res.win){if(lvl<LEVELS.length-1)start(lvl+1);else{scene='menu';lvl=0}}else start(lvl)}}
 cv.addEventListener('pointerdown',e=>{if(scene==='menu'){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
- if(y>=144&&y<180){if(x>W/2-220&&x<W/2-10&&pvp){pvp=false;document.body.classList.remove('pvp')}else if(x>W/2+10&&x<W/2+220&&!pvp){pvp=true;pickTurn=0;document.body.classList.add('pvp')}return}
- if(y>180&&y<420){const i=Math.floor((x-30)/320);if(i>=0&&i<CHARS.length){if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i}return}if(y>=430&&y<510){const i=Math.floor((x-250)/110);if(i>=0&&i<4)arenaSel=i<3?i:-1;return}if(y>=510)start(lvl)}else if(scene==='result')tap()});
+ if(y>=110&&y<146){if(x>W/2-220&&x<W/2-10&&pvp){pvp=false;document.body.classList.remove('pvp')}else if(x>W/2+10&&x<W/2+220&&!pvp){pvp=true;pickTurn=0;document.body.classList.add('pvp')}return}
+ for(let i=0;i<CHARS.length;i++){const gx=120+(i%4)*240,gy=i<4?225:375;if(Math.abs(x-gx)<110&&Math.abs(y-gy)<76){if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;return}}
+ if(y>=458&&y<502){const i=Math.floor((x-250)/110);if(i>=0&&i<4)arenaSel=i<3?i:-1;return}if(y>=516)start(lvl)}else if(scene==='result')tap()});
 
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(mus.audio)mus.audio.pause();if(ac&&ac.state==='running')ac.suspend()}else{if(ac&&ac.state==='suspended')ac.resume();if(mus.audio&&mus.on&&mus.own)mus.audio.play().catch(()=>{})}}catch(e){}});
 
