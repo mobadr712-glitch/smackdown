@@ -65,6 +65,7 @@ function drawHUD(){
  txt(P.ch.name,30,20,16,'#fff','left');txt(E.ch.name,W-30,20,16,'#fff','right');
  txt(mmss(MATCH-fightT),W/2,44,24,fightT>MATCH-20?'#ef476f':'#fff');{const h=hintTxt();if(h&&scene==='fight')txt(h,W/2,140,17,'#06d6a0')}
  txt(LEVELS[lvl].ch.txt,W/2,70,14,'#ffd166');
+ txt('الجولة '+(lvl+1)+' / '+LEVELS.length,W/2,18,15,'#8ecae6');
  if(sayT>0){const a=Math.min(1,sayT*2);g.globalAlpha=a;const w=g.measureText(say).width;txt(say,W/2,110,24,'#fff');g.globalAlpha=1}
 }
 function menuLo(){arena=arenaSel>=0?arenaSel:2;drawBG();g.fillStyle='#000a';g.fillRect(0,0,W,H);
