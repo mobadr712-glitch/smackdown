@@ -1,10 +1,10 @@
 // ---- input
 let pvp=false,arenaSel=-1;const nk={},np2={};
-const keys={left:0,right:0,punch:0,kick:0,slam:0,block:0,upper:0,hb:0,fly:0,grab:0,taunt:0,pin:0};
-const SOLO_KM={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',j:'punch',z:'punch',k:'kick',x:'kick',l:'slam',c:'slam',s:'block',ArrowDown:'block',u:'upper',h:'hb',f:'fly',g:'grab',t:'taunt',p:'pin',' ':'punch'};
+const keys={left:0,right:0,punch:0,kick:0,slam:0,block:0,upper:0,hb:0,fly:0,grab:0,taunt:0,pin:0,tag:0};
+const SOLO_KM={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',j:'punch',z:'punch',k:'kick',x:'kick',l:'slam',c:'slam',s:'block',ArrowDown:'block',u:'upper',h:'hb',f:'fly',g:'grab',t:'taunt',p:'pin',r:'tag',' ':'punch'};
 // same-device PvP: P1 = left-hand letters, P2 = arrows + right-hand letters
-const P1_KM={a:'left',d:'right',s:'block',f:'punch',g:'kick',v:'slam',e:'upper',w:'hb',q:'fly',z:'grab',x:'taunt',c:'pin'};
-const P2_KM={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'block',j:'punch',k:'kick',l:'slam',u:'upper',h:'hb',i:'fly',n:'grab',m:'taunt',o:'pin'};
+const P1_KM={a:'left',d:'right',s:'block',f:'punch',g:'kick',v:'slam',e:'upper',w:'hb',q:'fly',z:'grab',x:'taunt',c:'pin',r:'tag'};
+const P2_KM={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'block',j:'punch',k:'kick',l:'slam',u:'upper',h:'hb',i:'fly',n:'grab',m:'taunt',o:'pin',p:'tag'};
 addEventListener('keydown',e=>{if(pvp){const k2=P2_KM[e.key];if(k2){if(!nk[k2]){np2[k2]=1;dbTap(k2)}nk[k2]=1;e.preventDefault()}
  const k=P1_KM[e.key];if(k){if(!keys[k]){press[k]=1;dbTap(k)}keys[k]=1;e.preventDefault()}}
  else{const k=SOLO_KM[e.key];if(k){if(!keys[k]){press[k]=1;dbTap(k)}keys[k]=1;e.preventDefault()}}
