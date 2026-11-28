@@ -1,6 +1,5 @@
 // ---- fighter
-const ATK={punch:{d:.3,hit:.12,reach:78,dmg:6,m:8,kb:90},kick:{d:.42,hit:.18,reach:98,dmg:9,m:12,kb:140},slam:{d:.7,hit:.4,reach:80,dmg:20,m:0,kb:260},upper:{d:.5,hit:.2,reach:72,dmg:12,m:10,kb:130},hb:{d:.42,hit:.16,reach:66,dmg:9,m:14,kb:110},fly:{d:.75,hit:.3,reach:105,dmg:15,m:12,kb:210},grab:{d:.65,hit:.22,reach:64,dmg:17,m:14,kb:230},cline:{d:.6,hit:.3,reach:105,dmg:17,m:14,kb:300},wpn:{d:.45,hit:.2,reach:88,dmg:18,m:12,kb:200}};
-function mk(ch,x,face,hp,isAI){return{ch,x,face,hp,max:hp,meter:0,vx:0,st:'idle',t:0,did:0,ai:isAI,pose:null,rot:0,cd:0,hitsTaken:0,tw:0,talk:0,air:0,g:null,oy:0,rt:0,fd:0,wp:null,run:0,goal:null,ko:0}}
+function mk(ch,x,face,hp,isAI){return{ch,x,face,hp,max:hp,meter:0,sta:100,staT:0,gasp:0,vx:0,st:'idle',t:0,did:0,ai:isAI,pose:null,rot:0,cd:0,hitsTaken:0,tw:0,talk:0,air:0,g:null,oy:0,rt:0,fd:0,wp:null,run:0,goal:null,ko:0}}
 let maxCombo=0,P,E,lvl=0,scene='menu',sel=0,time=0,fx=[],texts=[],shake=0,say='',sayT=0,fightT=0,combo=0,slams=0,res=null,flash=0;
 let runId=0;
 function start(l){runId++;maxCombo=0;lvl=l;const L=LEVELS[l];const oi=(sel+1+L.opp)%CHARS.length;
@@ -10,9 +9,9 @@ let banner='',bt=0;
 function setSt(f,s){if(f.st==='ko')return;f.st=s;f.t=0;f.did=0}
 function free(f){return f.st==='idle'||f.st==='walk'}
 function dist(){return Math.abs(P.x-E.x)}
-function tryAtk(f,k){if(!free(f))return;if(k==='taunt'){setSt(f,'taunt');f.meter=Math.min(100,f.meter+25);f.talk=1;crowdEx=1;cheer(.6);if(!f.ai){say=pick(LINES.taunt);sayT=2}return}if(k==='slam'&&f.meter<50)return;if(k==='slam')f.meter-=50;setSt(f,k);sfx('whoosh')}
+function tryAtk(f,k){if(!free(f))return;if(k==='taunt'){setSt(f,'taunt');f.meter=Math.min(100,f.meter+25);f.talk=1;crowdEx=1;cheer(.6);if(!f.ai){say=pick(LINES.taunt);sayT=2}return}if(k==='slam'&&f.meter<50)return;const cs=ATK[k]?ATK[k].sc:0;if(!canSpend(f,cs)){if(f.gasp<=0){f.gasp=1;addText({x:f.x,y:GROUND-200,t:0,s:'تعبان!',c:'#f4a261'});if(f.ai)f.cd=Math.max(f.cd,.7)}return}if(k==='slam')f.meter-=50;spend(f,cs);setSt(f,k);sfx('whoosh')}
 function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(d.st==='down'){if(type==='kick'||type==='wpn'){const sd=type==='wpn'&&a.wp?a.wp.dmg*.6:4;d.hp-=sd;sfx('kick');addFx(d.x,GROUND-40,'#ffd166',6);if(d.hp<=0)d.hp=0}return}
- let dmg=(type==='wpn'&&a.wp?a.wp.dmg:A.dmg)*(.85+Math.random()*.3);
+ let dmg=(type==='wpn'&&a.wp?a.wp.dmg:A.dmg)*(.85+Math.random()*.3)*staMul(a);
  if(d.st==='block'&&type!=='slam'&&type!=='grab'){dmg*=.15;d.vx=A.kb*.3*a.face;sfx('block');addFx(d.x,GROUND-110,'#8ecae6',6);if(!d.ai){}else{}
   if(!a.ai){say=pick(LINES.block);sayT=1.5}}
  else{if(d.st==='block'&&type==='slam')dmg*=.8;
@@ -24,7 +23,7 @@ function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(
   if(d.hp<=0){d.hp=0;d.st='ko';d.t=0;shake=24;say=pick(LINES.ko);sayT=3;sfx('ko');sfx('whistle');setTimeout(()=>shout(),500)}}}
 function addFx(x,y,c,n){for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*400,vy:-Math.random()*320,t:0,c})}
 function upd(f,o,dt){
- f.t+=dt;f.talk-=dt;f.air-=dt;if(f.st==='fly'&&f.t<.4)f.x+=f.face*320*dt;if(f.st==='cline'&&f.t<.36)f.x+=f.face*430*dt;f.x+=f.vx*dt;f.vx*=Math.pow(.02,dt);f.x=Math.max(70,Math.min(W-70,f.x));if(f.st==='ko'){if(f.face<0)f.x=Math.min(f.x,W-260);else f.x=Math.max(f.x,260)}
+ f.t+=dt*(ATK[f.st]?staMul(f):1);f.gasp-=dt;staTick(f,dt);f.talk-=dt;f.air-=dt;if(f.st==='fly'&&f.t<.4)f.x+=f.face*320*dt;if(f.st==='cline'&&f.t<.36)f.x+=f.face*430*dt;f.x+=f.vx*dt;f.vx*=Math.pow(.02,dt);f.x=Math.max(70,Math.min(W-70,f.x));if(f.st==='ko'){if(f.face<0)f.x=Math.min(f.x,W-260);else f.x=Math.max(f.x,260)}
  if(f.st==='walk')f.st='idle';
  const A=ATK[f.st];
  if(A){if(!f.did&&f.t>=A.hit){f.did=1;const d=(o.x-f.x)*f.face;if(d>-10&&d<A.reach+20)applyHit(f,o,f.st)}if(f.t>=A.d){f.st='idle';f.t=0}}
@@ -35,7 +34,7 @@ function upd(f,o,dt){
 function playerInput(dt){inputFor(P,keys,press,dt);for(const k in press)press[k]=0;}
 function inputFor(f,K,PR,dt){if(f.st==='ko'||scene!=='fight')return;const o=f===P?E:P;
  if(!free(f)){grapInput(f,o,K,PR);return}
- if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(dbl.left||dbl.right))f.run=1;dbl.left=dbl.right=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt;f.st='walk'}
+ if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(dbl.left||dbl.right))f.run=1;dbl.left=dbl.right=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f);f.st='walk'}
   if(K.block&&free(f))setSt(f,'block');
   if(PR.pin)tryPin(f,o);else if(PR.punch)tryAtk(f,f.wp?'wpn':(f.run?'cline':'punch'));else if(PR.kick)tryAtk(f,'kick');else if(PR.slam)tryAtk(f,'slam');else if(PR.upper)tryAtk(f,'upper');else if(PR.hb)tryAtk(f,'hb');else if(PR.fly)tryAtk(f,'fly');else if(PR.grab)tryGrab(f,o);else if(PR.taunt)tryAtk(f,'taunt')}}
 function aiThink(dt){const f=E,L=LEVELS[lvl];if(f.st==='ko'||scene!=='fight')return;
