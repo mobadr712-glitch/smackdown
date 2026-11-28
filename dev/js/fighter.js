@@ -38,7 +38,7 @@ function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(
   if(d.hp<=0){d.hp=0;d.st='ko';d.t=0;shake=24;say=pick(LINES.ko);sayT=3;sfx('ko');sfx('whistle');setTimeout(()=>shout(),500)}}}
 function addFx(x,y,c,n){for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*400,vy:-Math.random()*320,t:0,c})}
 function upd(f,o,dt){
- f.t+=dt*(ATK[f.st]?staMul(f):1);f.gasp-=dt;staTick(f,dt);f.talk-=dt;f.air-=dt;if(f.st==='fly'&&f.t<.29)f.x+=f.face*320*dt;if(f.st==='cline'&&f.t<.26)f.x+=f.face*430*dt;f.x+=f.vx*dt;f.vx*=Math.pow(.02,dt);f.x=Math.max(70,Math.min(W-70,f.x));if(f.st==='ko'){if(f.face<0)f.x=Math.min(f.x,W-260);else f.x=Math.max(f.x,260)}
+ f.t+=dt*(ATK[f.st]?staMul(f):1);f.gasp-=dt;staTick(f,dt);f.talk-=dt;f.air-=dt;if(f.st==='fly'&&f.t<.29)f.x+=f.face*320*dt;if(f.st==='cline'&&f.t<.26)f.x+=f.face*430*dt;f.x+=f.vx*dt;f.vx*=Math.pow(.02,dt);if(!f.toss)f.x=Math.max(70,Math.min(W-70,f.x));if(f.st==='ko'&&!f.toss){if(f.face<0)f.x=Math.min(f.x,W-260);else f.x=Math.max(f.x,260)}
  if(f.st==='walk')f.st='idle';
  const A=ATK[f.st];
  if(A){if(!f.did&&f.t>=A.hit){f.did=1;const d=(o.x-f.x)*f.face;if(d>-10&&d<A.reach+20)applyHit(f,o,f.st)}if(f.t>=A.d){f.st='idle';f.t=0}}
