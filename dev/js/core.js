@@ -26,7 +26,7 @@ const CHARS=[
  {id:'kahraman',name:'كهرمان مشاكل',color:'#22223b',skin:'#dfa878',head:DATA.f[6],
   perso:{agg:1.12,cdMul:.85,taunt:.06,wpn:.5,wpUse:.7,retreatMul:.5,rev:.08,blk:.6,circle:.9,erratic:1.1,
    w:{punch:2,kick:1.4,upper:1.6,hb:1.8,fly:.8,slam:2,grab:1.4},tw:{suplex:3,ddt:2,pslam:2,side:1}}},
- {id:'mshmsh',name:'مشمش',color:'#386641',skin:'#e0a080',head:DATA.f[7],
+ {id:'mshmsh',name:'مشمش',color:'#386641',skin:'#e0a080',head:DATA.f[7],snd:'quack',
   perso:{agg:1,cdMul:.95,taunt:.18,wpn:1.5,wpUse:1,retreatMul:1.1,rev:.1,blk:.9,circle:1.4,erratic:1.5,
    w:{punch:1.6,kick:1.6,upper:1.2,hb:2,fly:1.2,slam:1.4,grab:1.4},tw:{suplex:2,ddt:2,pslam:1,side:2}}},
 ];
