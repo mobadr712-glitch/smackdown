@@ -14,6 +14,21 @@ const CHARS=[
  {id:'p3',name:'الزمزوم المجنون',color:'#b03a78',skin:'#c8946c',head:DATA.f[2],
   perso:{agg:1.05,cdMul:.9,taunt:.1,wpn:4,wpUse:1.4,retreatMul:1.6,rev:.1,blk:.8,circle:1.8,erratic:2,
    w:{punch:1,kick:1.4,upper:1,hb:1.6,fly:1.6,slam:1,grab:2},tw:{suplex:1,ddt:3,pslam:1,side:3}}},
+ {id:'taza',name:'طازه',color:'#2b6cb0',skin:'#e0b090',head:DATA.f[3],
+  perso:{agg:1.1,cdMul:.85,taunt:.05,wpn:.6,wpUse:.7,retreatMul:.6,rev:.05,blk:.7,circle:1,erratic:1.2,
+   w:{punch:2.4,kick:1.6,upper:2,hb:1.2,fly:1,slam:1.6,grab:.8},tw:{suplex:2,ddt:2,pslam:2,side:1}}},
+ {id:'trumba',name:'ترومبه',color:'#c1121f',skin:'#ecc19b',head:DATA.f[4],
+  perso:{agg:.95,cdMul:1.05,taunt:.3,wpn:.8,wpUse:.9,retreatMul:1.5,rev:.05,blk:.9,circle:1,erratic:1,
+   w:{punch:1.4,kick:1.2,upper:1,hb:.8,fly:1.4,slam:2.6,grab:1},tw:{suplex:1,ddt:1,pslam:3,side:2}}},
+ {id:'ashma',name:'اشمع يبناال',color:'#9d4edd',skin:'#d9a07a',head:DATA.f[5],snd:'ashma',
+  perso:{agg:1.05,cdMul:.9,taunt:.14,wpn:2.5,wpUse:1.2,retreatMul:1.2,rev:.12,blk:.8,circle:1.6,erratic:1.8,
+   w:{punch:1.4,kick:1.6,upper:1.2,hb:1.4,fly:1.4,slam:1.2,grab:1.6},tw:{suplex:1,ddt:2,pslam:1,side:3}}},
+ {id:'kahraman',name:'كهرمان مشاكل',color:'#22223b',skin:'#dfa878',head:DATA.f[6],
+  perso:{agg:1.12,cdMul:.85,taunt:.06,wpn:.5,wpUse:.7,retreatMul:.5,rev:.08,blk:.6,circle:.9,erratic:1.1,
+   w:{punch:2,kick:1.4,upper:1.6,hb:1.8,fly:.8,slam:2,grab:1.4},tw:{suplex:3,ddt:2,pslam:2,side:1}}},
+ {id:'mshmsh',name:'مشمش',color:'#386641',skin:'#e0a080',head:DATA.f[7],
+  perso:{agg:1,cdMul:.95,taunt:.18,wpn:1.5,wpUse:1,retreatMul:1.1,rev:.1,blk:.9,circle:1.4,erratic:1.5,
+   w:{punch:1.6,kick:1.6,upper:1.2,hb:2,fly:1.2,slam:1.4,grab:1.4},tw:{suplex:2,ddt:2,pslam:1,side:2}}},
 ];
 const RING_SRC='assets/ring.jpg';
 // ==============================================================
