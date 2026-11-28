@@ -1,9 +1,19 @@
 // ======== CONFIG: drop photos in assets/ and edit here ========
 // head: cutout PNG of the face (transparent bg is best). ring: assets/ring.jpg
+// perso: per-character AI personality knobs (used by aiThink + AI throw picks)
+// agg=approach speed, cdMul=attack cooldown (lower=attacks more), taunt=taunt chance, wpn=weapon-chase, wpUse=weapon-swing,
+// retreatMul=retreat tendency, rev=reversal bonus, blk=block reflex, circle=circle speed, erratic=direction-change rate,
+// w=strike weights (punch/kick/upper/hb/fly/slam/grab), tw=throw weights (suplex/ddt/pslam/side)
 const CHARS=[
- {id:'p1',name:'الاقرع الشرس',color:'#8d99a6',skin:'#e0a98a',head:DATA.f[0]},
- {id:'p2',name:'الجمجم الفحل',color:'#f1f1f1',skin:'#d9a07a',head:DATA.f[1]},
- {id:'p3',name:'الزمزوم المجنون',color:'#b03a78',skin:'#c8946c',head:DATA.f[2]},
+ {id:'p1',name:'الاقرع الشرس',color:'#8d99a6',skin:'#e0a98a',head:DATA.f[0],
+  perso:{agg:1.15,cdMul:.8,taunt:.03,wpn:.4,wpUse:.6,retreatMul:.4,rev:0,blk:.5,circle:.8,erratic:1,
+   w:{punch:3,kick:1.2,upper:2.2,hb:2.4,fly:.3,slam:1.8,grab:.5},tw:{suplex:2,ddt:1,pslam:3,side:1}}},
+ {id:'p2',name:'الجمجم الفحل',color:'#f1f1f1',skin:'#d9a07a',head:DATA.f[1],
+  perso:{agg:1,cdMul:1,taunt:.2,wpn:.7,wpUse:.8,retreatMul:1.3,rev:.05,blk:1,circle:1,erratic:1,
+   w:{punch:1.2,kick:1.6,upper:1,hb:.8,fly:2.2,slam:2.4,grab:.8},tw:{suplex:1,ddt:2,pslam:2,side:2}}},
+ {id:'p3',name:'الزمزوم المجنون',color:'#b03a78',skin:'#c8946c',head:DATA.f[2],
+  perso:{agg:1.05,cdMul:.9,taunt:.1,wpn:4,wpUse:1.4,retreatMul:1.6,rev:.1,blk:.8,circle:1.8,erratic:2,
+   w:{punch:1,kick:1.4,upper:1,hb:1.6,fly:1.6,slam:1,grab:2},tw:{suplex:1,ddt:3,pslam:1,side:3}}},
 ];
 const RING_SRC='assets/ring.jpg';
 // ==============================================================
