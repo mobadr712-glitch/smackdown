@@ -104,7 +104,7 @@ function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));fr
   drawBG();drawRef(dt);drawItems();
   let a=P.x<E.x?[E,P]:[P,E];if(lying(a[1])&&!lying(a[0]))a=[a[1],a[0]];drawF(a[0]);drawF(a[1])}
  drawFront();
- g=MAIN;g.save();g.setTransform(CS,0,0,CS,0,0);
+ g=MAIN;g.save();g.setTransform(CS,0,0,CS,0,0);if(PT)ptBegin(dt);
  if(shake>0){g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
  g.imageSmoothingEnabled=false;g.drawImage(LO,0,0,W,H);g.imageSmoothingEnabled=true;
  HS.forEach(drawHead);
@@ -117,7 +117,7 @@ function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));fr
   if(voTxtT>0){voTxtT-=dt;g.globalAlpha=Math.min(1,voTxtT*2);txt('📣 الجمهور: '+voTxt,W/2,508,24,'#ffd166');g.globalAlpha=1}
   fx=fx.filter(p=>(p.t+=dt)<.5);fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;g.globalAlpha=1-p.t*2;g.fillStyle=p.c;g.fillRect(p.x,p.y,7,7)});g.globalAlpha=1;
   texts=texts.filter(t=>(t.t+=dt)<.7);texts.forEach(t=>{g.globalAlpha=1-t.t/.7;txt(t.s,t.x,t.y-t.t*60,34,'#ffd166')});g.globalAlpha=1;
-  drawHUD();
+  if(PT)ptHUD();else drawHUD();
   if(bt>0&&scene!=='end'){bt-=scene==='fight'?dt:0;txt(banner,W/2,260,scene==='intro'?44:70,'#fff')}
   if(scene==='result')drawRes()}
  g.restore();requestAnimationFrame(frame)}
