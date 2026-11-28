@@ -23,4 +23,4 @@ $('musfile').onchange=e=>{const fl=[...e.target.files];if(!fl.length)return;if(m
 function addText(o){texts.push({x:o.x,y:o.y,t:0,s:o.s,c:'#fff'})}
 $('t_home').onclick=()=>{runId++;scene='menu'};
 $('t_exit').onclick=()=>{runId++;scene='menu';if(typeof ashmaStop==='function')ashmaStop();if(mus.audio)mus.audio.pause();if(MB)MB.gain.value=0;mus.on=0;$('t_mus').textContent='موسيقى: مقفولة'};
-$('t_re').onclick=()=>{if(scene!=='menu')start(lvl)};
+$('t_re').onclick=()=>{if(scene!=='menu'){if(net){if(net.host)netBegin()}else start(lvl)}};
