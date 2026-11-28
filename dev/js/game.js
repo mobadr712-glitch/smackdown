@@ -14,6 +14,8 @@ function rumStep(dt){if(!rumOn||scene!=='fight')return;
  RUM=RUM.filter(f=>f===P||!f.out||time-f.out<1.3);
  const al=rumAlive().filter(f=>f!==P),busy=f=>GRP.includes(f.st);
  if(al.length&&!P.g&&!pg&&!busy(P)&&!busy(E)){let best=(E.out||E.hp<=0)?null:E,bd=best?Math.abs(best.x-P.x)-40:1e9;al.forEach(f=>{const d=Math.abs(f.x-P.x);if(!busy(f)&&d<bd){best=f;bd=d}});if(best&&best!==E)E=best}
+ {const st=RUM.filter(f=>!f.out&&f.hp>0&&!f.toss&&!busy(f)&&f.st!=='down'&&f.st!=='ko');
+  for(let i=0;i<st.length;i++)for(let j=i+1;j<st.length;j++){const a=st[i],b=st[j],dx=b.x-a.x,ov=46-Math.abs(dx);if(ov>0){const s=(dx>=0?1:-1)*Math.min(ov/2+1,160*dt);b.x+=s;a.x-=s}}}
  const sp=P,se=E;rumBot=true;
  al.forEach(b=>{if(b===se)return;let t=null,td=1e9;RUM.forEach(o=>{if(o===b||o.out||o.hp<=0)return;const d=Math.abs(o.x-b.x);if(d<td){td=d;t=o}});if(!t)return;
   P=t;E=b;aiThink(dt);if(b.st==='down')stDown(b,dt);upd(b,t,dt)});
@@ -33,7 +35,7 @@ function drawWp(f,hx,hy){if(!f.wp)return;g.save();g.translate(hx,hy);g.rotate(-.
  else{g.fillStyle='#0b0b12';g.fillRect(-9,-60,18,82);g.fillStyle='#3a2a18';g.fillRect(-6,-58,12,78);g.fillStyle='#ffd166';g.fillRect(-14,-30,28,26);g.fillStyle='#0b0b12';g.strokeStyle='#0b0b12';g.lineWidth=3;g.strokeRect(-14,-30,28,26);g.fillStyle='#fff8';g.fillRect(-10,-26,10,8)}g.restore()}
 function mmss(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function hintTxt(){const o=E,dx=Math.abs(o.x-P.x);
- if(P.st==='lock')return 'بوكس: سوبليكس | رجل: DDT | سلام: باوربومب | مسك أو راس: رمية جنب'+(P.meter>=100?' | تريقة: القاضية!':'');
+ if(P.st==='lock')return 'بوكس: سوبليكس | رجل: DDT | سلام: باوربومب | '+(tossOK(P)?'مسك أو راس: ارمي بره الحلبة! 🔥':'مسك أو راس: رمية جنب')+''+(P.meter>=100?' | تريقة: القاضية!':'');
  if(P.st==='locked')return 'دفاع بسرعة = ريفيرسال!';
  if(P.st==='down'||P.st==='held'||P.st==='pinned')return 'اضغط أي زرار بسرعة عشان تقوم أو تفك التثبيت!';
  if(P.st==='gh')return 'تثبيت = ابدأ العد';
