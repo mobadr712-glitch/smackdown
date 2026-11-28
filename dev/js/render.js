@@ -73,7 +73,7 @@ function menuLo(){arena=arenaSel>=0?arenaSel:2;drawBG();g.fillStyle='#000a';g.fi
   if(i===sel){g.strokeStyle='#ffd166';g.lineWidth=4;g.strokeRect(x-130,y-160,260,250)}
   const f=mk(c,x,1,1);f.pose=target(f);f.x=x;g.save();g.translate(0,-70);drawF(f);g.restore()})}
 function menuTop(){
- txt('الضربة الساخرة',W/2,90,56,'#ffd166');txt('اختار مصارعك (اضغط عليه)',W/2,135,22,'#fff');
+ txt('العتاولة البرجاوية',W/2,90,56,'#ffd166');txt('اختار مصارعك (اضغط عليه)',W/2,135,22,'#fff');
  CHARS.forEach((c,i)=>txt((i===sel?'✔ ':'')+c.name,160+i*320,405,i===sel?24:20,i===sel?'#ffd166':'#fff'));
  const AN=['الدوّار','العمارات','رويال روك جيم','تلقائي (عشوائي)'];txt('اختار الحلبة:',236,466,15,'#fff','right');
  for(let i=0;i<4;i++){const x0=250+i*110,on=(i<3?arenaSel===i:arenaSel===-1);if(i<3){const im=ARENAS[i];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x0,434,100,50)}else{g.fillStyle='#222';g.fillRect(x0,434,100,50);txt('تلقائي',x0+50,466,18,'#fff')}
