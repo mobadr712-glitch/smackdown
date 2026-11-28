@@ -5,11 +5,11 @@ const SOLO_KM={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',j:'punch',
 // same-device PvP: P1 = left-hand letters, P2 = arrows + right-hand letters
 const P1_KM={a:'left',d:'right',s:'block',f:'punch',g:'kick',v:'slam',e:'upper',w:'hb',q:'fly',z:'grab',x:'taunt',c:'pin',r:'tag'};
 const P2_KM={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'block',j:'punch',k:'kick',l:'slam',u:'upper',h:'hb',i:'fly',n:'grab',m:'taunt',o:'pin',p:'tag'};
-addEventListener('keydown',e=>{if(pvp){const k2=P2_KM[e.key];if(k2){if(!nk[k2]){np2[k2]=1;dbTap(k2)}nk[k2]=1;e.preventDefault()}
+addEventListener('keydown',e=>{if(pvp&&!net){const k2=P2_KM[e.key];if(k2){if(!nk[k2]){np2[k2]=1;dbTap(k2)}nk[k2]=1;e.preventDefault()}
  const k=P1_KM[e.key];if(k){if(!keys[k]){press[k]=1;dbTap(k)}keys[k]=1;e.preventDefault()}}
  else{const k=SOLO_KM[e.key];if(k){if(!keys[k]){press[k]=1;dbTap(k)}keys[k]=1;e.preventDefault()}}
  if(e.key==='Enter')tap()});
-addEventListener('keyup',e=>{if(pvp){const k2=P2_KM[e.key];if(k2)nk[k2]=0;const k=P1_KM[e.key];if(k)keys[k]=0}
+addEventListener('keyup',e=>{if(pvp&&!net){const k2=P2_KM[e.key];if(k2)nk[k2]=0;const k=P1_KM[e.key];if(k)keys[k]=0}
  else{const k=SOLO_KM[e.key];if(k)keys[k]=0}});
 const press={};
 document.querySelectorAll('.b').forEach(b=>{const k=b.dataset.k;
