@@ -61,25 +61,31 @@ function txt(s,x,y,sz,c,al){g.font='800 '+sz+'px system-ui,Tahoma,sans-serif';g.
 function drawHUD(){
  bar(30,26,340,P.hp/P.max,'#06d6a0',false);bar(W-370,26,340,E.hp/E.max,'#ef476f',true);
  bar(30,48,150,P.meter/100,P.meter>=50?'#ffd166':'#118ab2',false);
+ if(pvp)bar(W-370,48,150,E.meter/100,E.meter>=50?'#ffd166':'#118ab2',true);
  bar(30,70,150,P.sta/100,P.sta<STA.lo?'#ef476f':'#f4a261',false);bar(W-370,70,150,E.sta/100,E.sta<STA.lo?'#ef476f':'#f4a261',true);txt('نفس',190,81,12,'#f4a261','left');
  txt(P.ch.name,30,20,16,'#fff','left');txt(E.ch.name,W-30,20,16,'#fff','right');
  txt(mmss(MATCH-fightT),W/2,44,24,fightT>MATCH-20?'#ef476f':'#fff');{const h=hintTxt();if(h&&scene==='fight')txt(h,W/2,140,17,'#06d6a0')}
- txt(LEVELS[lvl].ch.txt,W/2,70,14,'#ffd166');
- txt('الجولة '+(lvl+1)+' / '+LEVELS.length,W/2,18,15,'#8ecae6');
+ txt(pvp?'لاعبين اثنين':LEVELS[lvl].ch.txt,W/2,70,14,'#ffd166');
+ if(!pvp)txt('الجولة '+(lvl+1)+' / '+LEVELS.length,W/2,18,15,'#8ecae6');
  if(sayT>0){const a=Math.min(1,sayT*2);g.globalAlpha=a;const w=g.measureText(say).width;txt(say,W/2,110,24,'#fff');g.globalAlpha=1}
 }
 function menuLo(){arena=arenaSel>=0?arenaSel:2;drawBG();g.fillStyle='#000a';g.fillRect(0,0,W,H);
  CHARS.forEach((c,i)=>{const x=160+i*320,y=330;g.fillStyle=i===sel?'#ffd16644':'#ffffff14';g.fillRect(x-130,y-160,260,250);
   if(i===sel){g.strokeStyle='#ffd166';g.lineWidth=4;g.strokeRect(x-130,y-160,260,250)}
+  if(pvp&&i===sel2){g.strokeStyle='#06d6a0';g.lineWidth=4;g.strokeRect(x-124,y-154,248,238)}
   const f=mk(c,x,1,1);f.pose=target(f);f.x=x;g.save();g.translate(0,-70);drawF(f);g.restore()})}
 function menuTop(){
- txt('العتاولة البرجاوية',W/2,90,56,'#ffd166');txt('اختار مصارعك (اضغط عليه)',W/2,135,22,'#fff');
- CHARS.forEach((c,i)=>txt((i===sel?'✔ ':'')+c.name,160+i*320,405,i===sel?24:20,i===sel?'#ffd166':'#fff'));
+ txt('العتاولة البرجاوية',W/2,90,56,'#ffd166');txt(pvp?(pickTurn?'دور لاعب 2 يختار (أخضر)':'دور لاعب 1 يختار (دهبي)'):'اختار مصارعك (اضغط عليه)',W/2,135,22,'#fff');
+ g.fillStyle=!pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2-220,146,210,30);g.fillStyle=pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2+10,146,210,30);
+ g.strokeStyle=!pvp?'#ffd166':'#fff5';g.lineWidth=!pvp?3:1.5;g.strokeRect(W/2-220,146,210,30);
+ g.strokeStyle=pvp?'#ffd166':'#fff5';g.lineWidth=pvp?3:1.5;g.strokeRect(W/2+10,146,210,30);
+ txt('ضد الكمبيوتر',W/2-115,167,16,!pvp?'#ffd166':'#ddd');txt('لاعبين اثنين',W/2+115,167,16,pvp?'#ffd166':'#ddd');
+ CHARS.forEach((c,i)=>txt((i===sel?'✔ ':'')+(pvp&&i===sel2?'◆ ':'')+c.name,160+i*320,405,i===sel||(pvp&&i===sel2)?24:20,i===sel?'#ffd166':(pvp&&i===sel2)?'#06d6a0':'#fff'));
  const AN=['الدوّار','العمارات','رويال روك جيم','تلقائي (عشوائي)'];txt('اختار الحلبة:',236,466,15,'#fff','right');
  for(let i=0;i<4;i++){const x0=250+i*110,on=(i<3?arenaSel===i:arenaSel===-1);if(i<3){const im=ARENAS[i];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x0,434,100,50)}else{g.fillStyle='#222';g.fillRect(x0,434,100,50);txt('تلقائي',x0+50,466,18,'#fff')}
   g.strokeStyle=on?'#ffd166':'#fff5';g.lineWidth=on?4:1.5;g.strokeRect(x0,434,100,50);if(i<3)txt(AN[i],x0+50,500,on?14:12,on?'#ffd166':'#ddd')}
- txt('ابدأ المرحلة '+(Math.min(lvl,LEVELS.length-1)+1)+'  ▶',W/2,530,26,'#06d6a0');
- let s=0;for(const k in stars)s+=stars[k];txt('نجوم: '+s+' / '+LEVELS.length,W-20,535,15,'#ffd166','right')}
+ txt(pvp?'يلا! لاعب 1 ضد لاعب 2 ▶':'ابدأ المرحلة '+(Math.min(lvl,LEVELS.length-1)+1)+'  ▶',W/2,530,26,'#06d6a0');
+ let s=0;for(const k in stars)s+=stars[k];if(!pvp)txt('نجوم: '+s+' / '+LEVELS.length,W-20,535,15,'#ffd166','right')}
 function drawRes(){g.fillStyle='#000b';g.fillRect(0,0,W,H);
  if(res.pv){const nm=(res.w===0?P:E).ch.name;txt(nm+' كسب! 🏆',W/2,200,54,'#ffd166');txt(res.line,W/2,260,24,'#fff');txt('جولة جديدة كمان ثواني...',W/2,400,26,'#fff');return}
  txt(res.win?'كسبت!':'خسرت 😅',W/2,150,60,res.win?'#06d6a0':'#ef476f');
@@ -119,17 +125,19 @@ function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));fr
   texts=texts.filter(t=>(t.t+=dt)<.7);texts.forEach(t=>{g.globalAlpha=1-t.t/.7;txt(t.s,t.x,t.y-t.t*60,t.z||34,t.col||'#ffd166')});g.globalAlpha=1;
   drawFlash();if(PT)ptHUD();else drawHUD();
   if(bt>0&&scene!=='end'){bt-=scene==='fight'?dt:0;txt(banner,W/2,260,scene==='intro'?44:70,'#fff')}
-  if(scene==='result')drawRes()}
+  if(scene==='result'){drawRes();if(res&&res.pv){res.rt-=dt;if(res.rt<=0)start(lvl)}}}
  g.restore();requestAnimationFrame(frame)}
 function finish(){
+ if(pvp){res={pv:1,w:P.hp<=0?1:0,line:pick(LINES.win),rt:5};scene='result';return}
  const L=LEVELS[lvl],win=E.hp<=0;let ch=false;const c=L.ch;
  if(win){if(c.t==='win')ch=true;if(c.t==='time')ch=fightT<=c.v;if(c.t==='hits')ch=P.hitsTaken<=c.v;if(c.t==='combo')ch=maxCombo>=c.v;if(c.t==='slams')ch=slams>=c.v;
   if(ch)stars[lvl]=1;lsSet('ss_stars',JSON.stringify(stars))}
  res={win,ch,line:pick(win?LINES.win:LINES.lose)};scene='result'}
 
-function tap(){if(scene==='menu')start(0>lvl?0:lvl);else if(scene==='result'){if(res.win){if(lvl<LEVELS.length-1)start(lvl+1);else{scene='menu';lvl=0}}else start(lvl)}}
+function tap(){if(scene==='menu')start(0>lvl?0:lvl);else if(scene==='result'){if(res.pv){start(lvl);return}if(res.win){if(lvl<LEVELS.length-1)start(lvl+1);else{scene='menu';lvl=0}}else start(lvl)}}
 cv.addEventListener('pointerdown',e=>{if(scene==='menu'){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
- if(y>180&&y<420){const i=Math.floor((x-30)/320);if(i>=0&&i<CHARS.length)sel=i;return}if(y>=430&&y<510){const i=Math.floor((x-250)/110);if(i>=0&&i<4)arenaSel=i<3?i:-1;return}if(y>=510)start(lvl)}else if(scene==='result')tap()});
+ if(y>=144&&y<180){if(x>W/2-220&&x<W/2-10&&pvp){pvp=false;document.body.classList.remove('pvp')}else if(x>W/2+10&&x<W/2+220&&!pvp){pvp=true;pickTurn=0;document.body.classList.add('pvp')}return}
+ if(y>180&&y<420){const i=Math.floor((x-30)/320);if(i>=0&&i<CHARS.length){if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i}return}if(y>=430&&y<510){const i=Math.floor((x-250)/110);if(i>=0&&i<4)arenaSel=i<3?i:-1;return}if(y>=510)start(lvl)}else if(scene==='result')tap()});
 
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(mus.audio)mus.audio.pause();if(ac&&ac.state==='running')ac.suspend()}else{if(ac&&ac.state==='suspended')ac.resume();if(mus.audio&&mus.on&&mus.own)mus.audio.play().catch(()=>{})}}catch(e){}});
 
