@@ -16,11 +16,12 @@ function sfx(k){switch(k){
  case 'grab':noise(.12,'bandpass',300,900,.3,.02);thump(110,.1,.5);break;
  case 'bell':snd(1200,.8,'triangle',.12);setTimeout(()=>snd(1200,.8,'triangle',.1),250);break}}
 function cheer(v){noise(.9,'bandpass',700,1400,.22*v,.25);noise(.7,'highpass',2500,4000,.07*v,.2)}
+function quack(){try{AC();const t0=ac.currentTime;[0,.19].forEach((d,i)=>{const t=t0+d,o=ac.createOscillator(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(i?330:380,t);o.frequency.exponentialRampToValueAtTime(i?190:230,t+.17);f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(1500,t+.1);f.Q.value=3;f2.type='lowpass';f2.frequency.value=3200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.02);g.gain.setValueAtTime(.55,t+.1);g.gain.exponentialRampToValueAtTime(.001,t+.19);o.connect(f);f.connect(f2);f2.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 let sndA={},ashmaT=0;
 function ashmaLoop(dt){if(scene!=='fight'||!P||!E){ashmaT=0;return}
  const ks=[...new Set([P.ch.snd,E.ch.snd].filter(Boolean))];if(!ks.length)return;
  if(!mus.on)return;
  ashmaT-=dt;if(ashmaT>0)return;ashmaT=10;
- try{ks.forEach(k=>{if(!sndA[k]&&DATA.s&&DATA.s[k]){sndA[k]=new Audio(DATA.s[k]);sndA[k].volume=.85}
+ try{ks.forEach(k=>{if(k==='quack'){quack();return}if(!sndA[k]&&DATA.s&&DATA.s[k]){sndA[k]=new Audio(DATA.s[k]);sndA[k].volume=.85}
   if(sndA[k]){sndA[k].currentTime=0;sndA[k].play().catch(()=>{})}});duck()}catch(e){}}
 function ashmaStop(){try{Object.values(sndA).forEach(a=>a.pause())}catch(e){}}
