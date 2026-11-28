@@ -116,8 +116,8 @@ function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));fr
   if(scene==='fight'){voT-=dt;if(voT<=0){voT=9+Math.random()*7;shout()}}
   if(voTxtT>0){voTxtT-=dt;g.globalAlpha=Math.min(1,voTxtT*2);txt('📣 الجمهور: '+voTxt,W/2,508,24,'#ffd166');g.globalAlpha=1}
   fx=fx.filter(p=>(p.t+=dt)<.5);fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;g.globalAlpha=1-p.t*2;g.fillStyle=p.c;g.fillRect(p.x,p.y,7,7)});g.globalAlpha=1;
-  texts=texts.filter(t=>(t.t+=dt)<.7);texts.forEach(t=>{g.globalAlpha=1-t.t/.7;txt(t.s,t.x,t.y-t.t*60,34,'#ffd166')});g.globalAlpha=1;
-  if(PT)ptHUD();else drawHUD();
+  texts=texts.filter(t=>(t.t+=dt)<.7);texts.forEach(t=>{g.globalAlpha=1-t.t/.7;txt(t.s,t.x,t.y-t.t*60,t.z||34,t.col||'#ffd166')});g.globalAlpha=1;
+  drawFlash();if(PT)ptHUD();else drawHUD();
   if(bt>0&&scene!=='end'){bt-=scene==='fight'?dt:0;txt(banner,W/2,260,scene==='intro'?44:70,'#fff')}
   if(scene==='result')drawRes()}
  g.restore();requestAnimationFrame(frame)}
@@ -132,3 +132,9 @@ cv.addEventListener('pointerdown',e=>{if(scene==='menu'){const r=cv.getBoundingC
  if(y>180&&y<420){const i=Math.floor((x-30)/320);if(i>=0&&i<CHARS.length)sel=i;return}if(y>=430&&y<510){const i=Math.floor((x-250)/110);if(i>=0&&i<4)arenaSel=i<3?i:-1;return}if(y>=510)start(lvl)}else if(scene==='result')tap()});
 
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(mus.audio)mus.audio.pause();if(ac&&ac.state==='running')ac.suspend()}else{if(ac&&ac.state==='suspended')ac.resume();if(mus.audio&&mus.on&&mus.own)mus.audio.play().catch(()=>{})}}catch(e){}});
+
+// hit flash + dark vignette (screen space)
+function drawFlash(dt){const w=cv.width/CS,h=cv.height/CS;g.setTransform(CS,0,0,CS,0,0);
+ if(scene==='fight'||scene==='intro'){const gr=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);gr.addColorStop(0,'rgba(0,0,10,0)');gr.addColorStop(1,'rgba(0,0,10,.55)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
+ if(hitFl>0){g.fillStyle='rgba(255,30,30,'+Math.min(.35,hitFl*1.3)+')';g.fillRect(0,0,w,h);hitFl=Math.max(0,hitFl-(1/60))}
+ if(P&&scene==='fight'&&P.hp/P.max<.25&&P.hp>0){const p=.12+.08*Math.sin(time*8);g.strokeStyle='rgba(255,0,0,'+p+')';g.lineWidth=26;g.strokeRect(0,0,w,h)}}
