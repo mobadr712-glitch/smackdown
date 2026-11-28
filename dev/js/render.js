@@ -102,7 +102,7 @@ function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));fr
   {
   if(scene==='intro'){bt-=dt;if(bt<=0){scene='fight';banner='ابدأ!';bt=.8;say='يلا نشوف همة الشباب';sayT=2;sfx('bell')}}
   if(scene==='fight'||scene==='intro'||scene==='end'){
-   if(scene==='fight'){fightT+=dt;playerInput(dt);if(!pvp)aiThink(dt);stepG(dt)}
+   if(scene==='fight'){fightT+=dt;playerInput(dt);if(!pvp)aiThink(dt);ashmaLoop(dt);stepG(dt)}
    upd(P,E,dt);upd(E,P,dt);
    if(scene==='fight'&&(P.hp<=0||E.hp<=0)){const rid=runId;scene='end';res=null;P.st=P.hp<=0?'ko':'win';E.st=E.hp<=0?'ko':'win';P.t=E.t=0;endT=0;lastCnt=0;sfx('whistle');setTimeout(()=>{if(rid===runId&&scene==='end')finish()},3300)}
   }
