@@ -61,6 +61,7 @@ function txt(s,x,y,sz,c,al){g.font='800 '+sz+'px system-ui,Tahoma,sans-serif';g.
 function drawHUD(){
  bar(30,26,340,P.hp/P.max,'#06d6a0',false);bar(W-370,26,340,E.hp/E.max,'#ef476f',true);
  bar(30,48,150,P.meter/100,P.meter>=50?'#ffd166':'#118ab2',false);
+ bar(30,70,150,P.sta/100,P.sta<STA.lo?'#ef476f':'#f4a261',false);bar(W-370,70,150,E.sta/100,E.sta<STA.lo?'#ef476f':'#f4a261',true);txt('نفس',190,81,12,'#f4a261','left');
  txt(P.ch.name,30,20,16,'#fff','left');txt(E.ch.name,W-30,20,16,'#fff','right');
  txt(mmss(MATCH-fightT),W/2,44,24,fightT>MATCH-20?'#ef476f':'#fff');{const h=hintTxt();if(h&&scene==='fight')txt(h,W/2,140,17,'#06d6a0')}
  txt(LEVELS[lvl].ch.txt,W/2,70,14,'#ffd166');
