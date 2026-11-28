@@ -89,7 +89,8 @@ function menuTop(){
  const AN=['الدوّار','العمارات','رويال روك جيم','تلقائي (عشوائي)'];txt('اختار الحلبة:',240,488,13,'#fff','right');
  for(let i=0;i<4;i++){const x0=250+i*110,on=(i<3?arenaSel===i:arenaSel===-1);if(i<3){const im=ARENAS[i];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x0,462,100,34)}else{g.fillStyle='#222';g.fillRect(x0,462,100,34);txt('تلقائي',x0+50,484,14,'#fff')}
   g.strokeStyle=on?'#ffd166':'#fff5';g.lineWidth=on?4:1.5;g.strokeRect(x0,462,100,34);if(i<3)txt(AN[i],x0+50,512,on?12:11,on?'#ffd166':'#ddd')}
- g.fillStyle=mode3?'#ffd16644':'#ffffff14';g.fillRect(10,462,60,28);g.strokeStyle=mode3?'#ffd166':'#fff5';g.lineWidth=mode3?3:1.5;g.strokeRect(10,462,60,28);txt(R3D.err?'3D ✖':'3D',40,482,15,mode3?'#ffd166':'#ddd');if(mode3&&R3D.qlab){g.fillStyle='#ffffff14';g.fillRect(10,493,105,22);g.strokeStyle='#fff5';g.lineWidth=1.5;g.strokeRect(10,493,105,22);txt(R3D.qlab(),62,508,11,'#ddd')}
+ g.fillStyle=mode3?'#ffd16644':'#ffffff14';g.fillRect(10,462,60,28);g.strokeStyle=mode3?'#ffd166':'#fff5';g.lineWidth=mode3?3:1.5;g.strokeRect(10,462,60,28);txt(R3D.err?'3D ✖':'3D',40,482,15,mode3?'#ffd166':'#ddd');g.fillStyle='#ffffff14';g.fillRect(10,10,150,26);g.strokeStyle='#fff5';g.lineWidth=1.5;g.strokeRect(10,10,150,26);txt('الصعوبة: '+DIFFN[diff],85,29,13,'#ffd166');
+ if(mode3&&R3D.qlab){g.fillStyle='#ffffff14';g.fillRect(10,493,105,22);g.strokeStyle='#fff5';g.lineWidth=1.5;g.strokeRect(10,493,105,22);txt(R3D.qlab(),62,508,11,'#ddd')}
  txt(pvp?'يلا! لاعب 1 ضد لاعب 2 ▶':'ابدأ المرحلة '+(Math.min(lvl,LEVELS.length-1)+1)+'  ▶',W/2,536,22,'#06d6a0');
  let s=0;for(const k in stars)s+=stars[k];if(!pvp)txt('نجوم: '+s+' / '+LEVELS.length,W-16,22,14,'#ffd166','right')}
 function drawRes(){g.fillStyle='#000b';g.fillRect(0,0,W,H);
@@ -152,6 +153,7 @@ function finish(){
 
 function tap(){if(net&&net.started){if(scene==='result'&&net.host)netBegin();return}if(scene==='menu')start(0>lvl?0:lvl);else if(scene==='result'){if(res.pv||res.rum){start(lvl);return}if(res.win){if(lvl<LEVELS.length-1)start(lvl+1);else{scene='menu';lvl=0}}else start(lvl)}}
 cv.addEventListener('pointerdown',e=>{if(scene==='menu'){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ if(y>=10&&y<36&&x>10&&x<160){togDiff();return}
  if(((y>=462&&y<491&&x>10&&x<70)||(y>=493&&y<515&&x>10&&x<115))){if(y<491)tog3();else if(mode3&&window.R3D&&R3D.togQ)R3D.togQ();return}
  if(y>=110&&y<146){if(x>W/2-220&&x<W/2-10&&pvp){pvp=false;document.body.classList.remove('pvp')}else if(x>W/2+10&&x<W/2+220&&!pvp){pvp=true;rumSel=false;pickTurn=0;document.body.classList.add('pvp')}else if(false){}else if(x>W/2+230&&x<W/2+380){tagSel=!tagSel;if(tagSel)rumSel=false}else if(x>W/2-380&&x<W/2-230){rumSel=!rumSel;if(rumSel){tagSel=false;pvp=false;document.body.classList.remove('pvp')}}return}
  for(let i=0;i<CHARS.length;i++){const gx=120+(i%4)*240,gy=i<4?225:375;if(Math.abs(x-gx)<110&&Math.abs(y-gy)<76){if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;return}}
