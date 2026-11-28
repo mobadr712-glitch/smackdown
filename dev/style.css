@@ -17,14 +17,14 @@ canvas{image-rendering:auto;background:#222;max-width:100%;max-height:100%;aspec
 /* ---- portrait mode ---- */
 #pt{display:none}
 body.pt #stage{flex:none;align-items:flex-start}
-body.pt canvas{width:100%;height:auto;aspect-ratio:1/1.2;max-height:none;max-width:none}
+body.pt canvas{width:100%;height:auto;max-height:none;max-width:none}
 body.pt #pad{display:flex;flex:1;min-height:0;padding:6px 10px calc(46px + env(safe-area-inset-bottom));direction:ltr;align-items:flex-end}
 body.pt #pad .grp{display:none}
 body.pt #pt{display:flex;flex:1;justify-content:space-between;align-items:flex-end;gap:10px;height:100%}
-#stick{width:32vw;height:32vw;max-width:160px;max-height:160px;border-radius:50%;border:3px solid #ffffff55;background:radial-gradient(#ffffff22,#ffffff0a);position:relative;touch-action:none;flex:none}
+#stick{width:var(--sk,32vw);height:var(--sk,32vw);border-radius:50%;border:3px solid #ffffff55;background:radial-gradient(#ffffff22,#ffffff0a);position:relative;touch-action:none;flex:none}
 #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:#ffd166;box-shadow:0 2px 10px #000a;pointer-events:none}
-#acts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none;width:min(60vw,300px)}
-.pb{aspect-ratio:1/1;border-radius:50%;border:2px solid #fff7;background:#ffffff1c;color:#fff;font-weight:800;font-size:clamp(11px,3.6vw,15px);display:flex;align-items:center;justify-content:center;text-align:center;touch-action:none}
+#acts{display:grid;grid-template-columns:repeat(3,var(--bs,70px));gap:7px;flex:none}
+.pb{width:var(--bs,70px);height:var(--bs,70px);border-radius:50%;border:2px solid #fff7;background:#ffffff1c;color:#fff;font-weight:800;font-size:clamp(11px,3.6vw,15px);padding:0;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:none}
 .pb.on{background:#ffd166;color:#000}
 .pb.main{background:#ffd16655;border-color:#ffd166;font-size:clamp(14px,4.4vw,19px)}
 .pb.sec{border-color:#fff}
