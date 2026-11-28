@@ -41,23 +41,27 @@ function inputFor(f,K,PR,dt){if(f.st==='ko'||scene!=='fight')return;const o=f===
  if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(dbl.left||dbl.right))f.run=1;dbl.left=dbl.right=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f);f.st='walk'}
   if(K.block&&free(f))setSt(f,'block');
   if(PR.pin)tryPin(f,o);else if(PR.punch)tryAtk(f,f.wp?'wpn':(f.run?'cline':'punch'));else if(PR.kick)tryAtk(f,'kick');else if(PR.slam)tryAtk(f,'slam');else if(PR.upper)tryAtk(f,'upper');else if(PR.hb)tryAtk(f,'hb');else if(PR.fly)tryAtk(f,'fly');else if(PR.grab)tryGrab(f,o);else if(PR.taunt)tryAtk(f,'taunt')}}
+const DEF_PER={agg:1,cdMul:1,taunt:0,wpn:1,wpUse:1,retreatMul:1,rev:0,blk:1,circle:1,erratic:1,w:{punch:1,kick:1,upper:1,hb:1,fly:1,slam:1,grab:1},tw:{suplex:1,ddt:1,pslam:1,side:1}};
+function wpick(w,ok){let s=0;for(const k in w){if(ok&&!ok(k))continue;s+=w[k]}if(s<=0)return'punch';let r=Math.random()*s;for(const k in w){if(ok&&!ok(k))continue;r-=w[k];if(r<=0)return k}return'punch'}
 function aiThink(dt){const f=E,L=LEVELS[lvl];if(f.st==='ko'||scene!=='fight')return;
+ const per=f.ch.perso||DEF_PER;
  f.cd-=dt;f.bl=(f.bl||0)-dt;
  if(f.st==='idle'||f.st==='walk'){
   const d=dist(),want=70+Math.random()*10;
-  if(!f.wp&&items.length&&f.goal==null&&Math.random()<.003)f.goal=items[Math.random()*items.length|0].x;
+  if(!f.wp&&items.length&&f.goal==null&&Math.random()<.003*per.wpn)f.goal=items[Math.random()*items.length|0].x;
   if(f.goal!=null){if(Math.abs(f.x-f.goal)<40){pickAt(f);f.goal=null}else{f.x+=Math.sign(f.goal-f.x)*210*dt;f.st='walk';f.face=f.goal>f.x?1:-1;return}}
   // ---- AI state machine: approach -> (circle while on cooldown | attack when ready) -> retreat when tired or hurt
   const dir=P.x>f.x?1:-1;f.ait=(f.ait||0)-dt;if(!f.ais)f.ais='approach';
-  if(f.ais!=='retreat'&&(f.sta<22||(f.hp<f.max*.2&&Math.random()<.004))){f.ais='retreat';f.ait=1.1+Math.random()*.6}
+  if(f.ais!=='retreat'&&(f.sta<22||(f.hp<f.max*.2&&Math.random()<.004*per.retreatMul))){f.ais='retreat';f.ait=(1.1+Math.random()*.6)*per.retreatMul}
   if(f.ais==='retreat'){if(f.ait<=0||f.sta>65||f.x<95||f.x>W-95){f.ais='approach'}else{f.x-=dir*140*dt*staMul(f);f.st='walk';return}}
-  if(d>115){f.ais='approach';f.x+=dir*(160+L.ai*140)*dt*staMul(f);f.st='walk';if(f.cd<=0&&d>125&&d<215&&Math.random()<.004+L.ai*.004)tryAtk(f,'cline')}
-  else if(f.cd>0){f.ais='circle';if(f.ait<=0){f.ait=.5+Math.random()*.7;f.cs=Math.random()<.5?1:-1}
-   if(d<68)f.x-=dir*90*dt;else f.x+=(f.cs||1)*60*dt*(Math.random()<.5?1:.4);f.st='walk'}
-  else{f.ais='attack';f.cd=(1.1-L.ai*.8)*(.6+Math.random()*.8);const r=Math.random();if(aiSpecial(f,d,r,L))return;
+  if(d>115){f.ais='approach';f.x+=dir*(160+L.ai*140)*per.agg*dt*staMul(f);f.st='walk';if(f.cd<=0&&d>125&&d<215&&Math.random()<.004+L.ai*.004)tryAtk(f,'cline')}
+  else if(f.cd>0){f.ais='circle';if(f.ait<=0){f.ait=(.5+Math.random()*.7)/per.erratic;f.cs=Math.random()<.5?1:-1}
+   if(d<68)f.x-=dir*90*dt;else f.x+=(f.cs||1)*60*per.circle*dt*(Math.random()<.5?1:.4);f.st='walk'}
+  else{f.ais='attack';f.cd=(1.1-L.ai*.8)*per.cdMul*(.6+Math.random()*.8);const r=Math.random();if(aiSpecial(f,d,r,L))return;
     if(P.st==='block'&&r<.4)tryAtk(f,'grab');else if(r<.15+L.ai*.1&&(P.st==='punch'||P.st==='kick'))setSt(f,'block'),f.bl=.5;
-    else if(f.meter>=50&&r<.5)tryAtk(f,'slam');else if(r<.6)tryAtk(f,'punch');else if(r<.75)tryAtk(f,'kick');else if(r<.82)tryAtk(f,'upper');else if(r<.88)tryAtk(f,'hb');else if(r<.93&&d>80)tryAtk(f,'fly');else{f.x+=f.face*60}}
-  if(P.st==='punch'||P.st==='kick'||P.st==='slam'){if(d<110&&f.st==='idle'&&Math.random()<L.ai*.04){setSt(f,'block');f.bl=.45}}
+    else if(f.meter<100&&d>70&&Math.random()<per.taunt)tryAtk(f,'taunt');
+    else tryAtk(f,wpick(per.w,k=>(k!=='slam'||f.meter>=50)&&(k!=='fly'||d>80)))}
+  if(P.st==='punch'||P.st==='kick'||P.st==='slam'){if(d<110&&f.st==='idle'&&Math.random()<L.ai*.04*per.blk){setSt(f,'block');f.bl=.45}}
  }
  if(!inGS(f)&&f.st!=='down')f.face=P.x>f.x?1:-1}
 
