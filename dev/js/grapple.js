@@ -23,7 +23,7 @@ const MNAME={suplex:'سوبليكس!',ddt:'دي دي تي!',pslam:'باوربو�
 function startLock(a,d){if(!free(a)||!(free(d)||d.st==='block')||inGS(a)||inGS(d))return false;
  a.face=d.x>a.x?1:-1;d.face=-a.face;const mid=(a.x+d.x)/2;a.x=mid-a.face*24;d.x=mid+a.face*24;a.vx=d.vx=0;
  a.st='lock';a.t=0;a.g={d:d,k:'lock',t:0,pick:.4+Math.random()*.35};d.st='locked';d.t=0;d.g=null;
- d.rev=d.ai?(Math.random()<.1+LEVELS[lvl].ai*.3?.15+Math.random()*.35:-1):-1;
+ d.rev=d.ai?(Math.random()<.1+LEVELS[lvl].ai*.3+((d.ch.perso||DEF_PER).rev||0)?.15+Math.random()*.35:-1):-1;
  sfx('grab');addText({x:mid,y:GROUND-200,t:0,s:'قفل!',c:'#fff'});return true}
 function reverse(a,d){a.st='locked';a.t=0;a.g=null;d.st='lock';d.t=0;d.g={d:a,k:'lock',t:0,pick:.4+Math.random()*.35};a.rev=-1;
  a.face=d.x>a.x?1:-1;d.face=-a.face;sfx('block');shake=8;addFx((a.x+d.x)/2,GROUND-110,'#8ecae6',10);addText({x:(a.x+d.x)/2,y:GROUND-200,t:0,s:'ريفيرسال!',c:'#fff'});sayL(L2.rev);cheer(.6);crowdEx=1}
@@ -31,7 +31,7 @@ function startMove(a,k){const g=a.g,d=g.d,D=MOVES[k];a.st='gm';a.t=0;a.g={d:d,k:
  spend(a,THROW_SC[k]||0);sfx('whoosh');addText({x:a.x,y:GROUND-230,t:0,s:MNAME[k],c:'#fff'});if(k==='bomb'){sayL(L2.fin)}else if(Math.random()<.5)sayL(L2.thr)}
 function stLock(a,dt){const g=a.g,d=g.d;g.t+=dt;if(!g||d.st!=='locked'){a.st='idle';return}a.vx=d.vx=0;
  if(d.ai&&d.rev>=0&&g.t>d.rev){reverse(a,d);return}
- if(a.ai&&g.t>g.pick){const L=LEVELS[lvl];let k;const r=Math.random();if(a.meter>=100)k='bomb';else k=r<.3?'suplex':r<.5?'ddt':r<.75?'pslam':'side';startMove(a,k);return}
+ if(a.ai&&g.t>g.pick){const tw=(a.ch.perso||DEF_PER).tw;let k;if(a.meter>=100)k='bomb';else k=wpick(tw);startMove(a,k);return}
  if(g.t>1.1){d.vx=260*a.face;d.hp-=3;d.st='hit';d.t=0;a.st='idle';a.t=0;sfx('punch');addText({x:d.x,y:GROUND-170,t:0,s:'زقّة',c:'#fff'})}}
 function stMove(a,dt){const g=a.g,d=g.d;if(!g.D||d.st!=='gd'){a.st='idle';return}g.t+=dt;const u=Math.min(1,g.t/g.D.dur),m=g.D.fn(u);a.vx=0;d.vx=0;
  d.face=-a.face;d.x=Math.max(70,Math.min(W-70,a.x+a.face*m.dx));d.oy=-m.lift;d.rt=m.rt;
@@ -77,5 +77,5 @@ function tryGrab(f,o){const dx=Math.abs(o.x-f.x);
  tryAtk(f,'grab')}
 function pickAt(f){if(f.wp)return false;for(let i=0;i<items.length;i++){if(Math.abs(items[i].x-f.x)<70){const it=items.splice(i,1)[0];f.wp={t:it.t,h:it.t==='chair'?2:3,dmg:it.t==='chair'?24:15};sfx('whoosh');sayL(L2.wp);addText({x:f.x,y:GROUND-200,t:0,s:it.t==='chair'?'كرسي!':'حزام!',c:'#fff'});return true}}return false}
 function aiSpecial(f,d,r,L){if(P.st==='down'&&Math.abs(f.x-cxOf(P))<150){if(P.hp<P.max*.75&&r<.55)return tryPin(f,P);if(r<.85)return startGround(f,P);return false}
- if(f.wp&&r<.45){tryAtk(f,'wpn');return true}
+ if(f.wp&&r<.45*((f.ch.perso||DEF_PER).wpUse||1)){tryAtk(f,'wpn');return true}
  if((free(P)||P.st==='block')&&d<95&&r<.18+L.ai*.12)return startLock(f,P);return false}
