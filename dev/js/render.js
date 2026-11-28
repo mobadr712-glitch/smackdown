@@ -65,10 +65,10 @@ function drawHUD(){
  bar(30,70,150,P.sta/100,P.sta<STA.lo?'#ef476f':'#f4a261',false);bar(W-370,70,150,E.sta/100,E.sta<STA.lo?'#ef476f':'#f4a261',true);txt('نفس',190,81,12,'#f4a261','left');
  txt(P.ch.name,30,20,16,'#fff','left');txt(E.ch.name,W-30,20,16,'#fff','right');
  txt(mmss(MATCH-fightT),W/2,44,24,fightT>MATCH-20?'#ef476f':'#fff');{const h=hintTxt();if(h&&scene==='fight')txt(h,W/2,140,17,'#06d6a0')}
- txt(pvp?'لاعبين اثنين':LEVELS[lvl].ch.txt,W/2,70,14,'#ffd166');
+ txt(pvp?'لاعبين اثنين':rumOn?'رويال رامبل':LEVELS[lvl].ch.txt,W/2,70,14,'#ffd166');
  if(rumOn)txt('الرامبل: '+rumAlive().length+' جوّه | خرج '+rumOut+' | '+(rumQ.length?'الجاي بعد '+Math.max(0,Math.ceil(rumT))+'ث':'الكل دخل'),W/2,98,15,'#ffd166');
  if(tagOn){if(benchP)txt('شريكك: '+benchP.ch.name+' '+Math.round(Math.max(0,benchP.hp)/benchP.max*100)+'%',30,98,13,benchP.hp>0?'#8ecae6':'#888','left');if(benchE)txt('شريكه: '+benchE.ch.name+' '+Math.round(Math.max(0,benchE.hp)/benchE.max*100)+'%',W-250,98,13,benchE.hp>0?'#f4a6a6':'#888','right')}
- if(!pvp)txt('الجولة '+(lvl+1)+' / '+LEVELS.length,W/2,18,15,'#8ecae6');
+ if(!pvp&&!rumOn)txt('الجولة '+(lvl+1)+' / '+LEVELS.length,W/2,18,15,'#8ecae6');
  if(sayT>0){const a=Math.min(1,sayT*2);g.globalAlpha=a;const w=g.measureText(say).width;txt(say,W/2,110,24,'#fff');g.globalAlpha=1}
 }
 function menuLo(){arena=arenaSel>=0?arenaSel:2;drawBG();g.fillStyle='#000a';g.fillRect(0,0,W,H);
