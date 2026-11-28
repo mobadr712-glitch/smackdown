@@ -1,3 +1,23 @@
+let rumSel=false,rumOn=false,RUM=[],rumQ=[],rumT=0,rumBot=false,rumOut=0,rumN=0;
+const GRP=['lock','locked','gm','gd','gh','held','pin','pinned'];
+function rumAlive(){return RUM.filter(f=>!f.out&&f.hp>0)}
+function rumInit(){rumOn=true;tagOn=false;benchP=benchE=null;document.body.classList.remove('tag');
+ const N=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?4:6;
+ const pool=CHARS.filter(c=>c!==P.ch&&c!==E.ch).sort(()=>Math.random()-.5);
+ rumQ=pool.slice(0,N-2);rumN=N;RUM=[P,E];rumT=9;rumOut=0;MATCH=480;banner='رويال رامبل: '+N+' مصارعين'}
+function rumEnd(){return P.hp<=0||(rumQ.length===0&&rumAlive().filter(f=>f!==P).length===0)}
+function rumStep(dt){if(!rumOn||scene!=='fight')return;
+ rumT-=dt;if(rumT<=0&&rumQ.length){rumT=12;const c=rumQ.shift(),L=Math.random()<.5,nf=mk(c,L?80:W-80,L?1:-1,E.max,true);RUM.push(nf);addText({x:nf.x,y:GROUND-210,t:0,s:'دخل '+c.name+'!',c:'#ffd166'});sfx('bell')}
+ RUM.forEach(f=>{if(f.out)return;
+  if(f.hp>0&&f.st==='down'&&f.t<.3&&(f.x<=76||f.x>=W-76)){f.hp=0;f.st='ko';f.t=0}
+  if(f.hp<=0){f.hp=0;f.out=time;if(f!==P)rumOut++;if(f.st!=='ko'){f.st='ko';f.t=0}addText({x:f.x,y:GROUND-190,t:0,s:'خرج من الرامبل!',c:'#ef476f'});sfx('whistle')}});
+ RUM=RUM.filter(f=>f===P||!f.out||time-f.out<1.3);
+ const al=rumAlive().filter(f=>f!==P),busy=f=>GRP.includes(f.st);
+ if(al.length&&!P.g&&!pg&&!busy(P)&&!busy(E)){let best=(E.out||E.hp<=0)?null:E,bd=best?Math.abs(best.x-P.x)-40:1e9;al.forEach(f=>{const d=Math.abs(f.x-P.x);if(!busy(f)&&d<bd){best=f;bd=d}});if(best&&best!==E)E=best}
+ const sp=P,se=E;rumBot=true;
+ al.forEach(b=>{if(b===se)return;let t=null,td=1e9;RUM.forEach(o=>{if(o===b||o.out||o.hp<=0)return;const d=Math.abs(o.x-b.x);if(d<td){td=d;t=o}});if(!t)return;
+  P=t;E=b;aiThink(dt);if(b.st==='down')stDown(b,dt);upd(b,t,dt)});
+ P=sp;E=se;rumBot=false}
 function stepG(dt){if(scene!=='fight')return;
  if(tagOn){tagCd[0]=Math.max(0,tagCd[0]-dt);tagCd[1]=Math.max(0,tagCd[1]-dt);
   [benchP,benchE].forEach(b=>{if(b&&b.hp>0)b.hp=Math.min(b.max,b.hp+dt*3)});
