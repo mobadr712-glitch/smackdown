@@ -99,7 +99,7 @@ function drawRes(){g.fillStyle='#000b';g.fillRect(0,0,W,H);
  if(res.win){txt('التحدي: '+LEVELS[lvl].ch.txt,W/2,260,22,'#ffd166');txt(res.ch?'⭐ اتحقق':'مش اتحقق (جرّب تاني)',W/2,300,26,res.ch?'#ffd166':'#aaa')}
  txt(res.win?(lvl<LEVELS.length-1?'اضغط للمرحلة الجاية ▶':'خلصت اللعبة! اضغط للقائمة'):'اضغط عشان تعيد ↻',W/2,420,28,'#fff')}
 let banner2=0,endT=0,lastCnt=0;
-function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));frame.l=ts;time+=dt;
+function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));frame.l=ts;time+=dt;if(net)netTick(dt);
  if(!LO.width||LO.width!==480){LO.width=480;LO.height=270}
  const lg=LO.getContext('2d');g=lg;lg.setTransform(.5,0,0,.5,0,0);lg.clearRect(0,0,W,H);HS=[];
  if(scene==='menu'){menuLo()}
@@ -131,7 +131,7 @@ function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));fr
   texts=texts.filter(t=>(t.t+=dt)<.7);texts.forEach(t=>{g.globalAlpha=1-t.t/.7;txt(t.s,t.x,t.y-t.t*60,t.z||34,t.col||'#ffd166')});g.globalAlpha=1;
   drawFlash();if(PT)ptHUD();else drawHUD();
   if(bt>0&&scene!=='end'){bt-=scene==='fight'?dt:0;txt(banner,W/2,260,scene==='intro'?44:70,'#fff')}
-  if(scene==='result'){drawRes();if(res&&res.pv){res.rt-=dt;if(res.rt<=0)start(lvl)}}}
+  if(scene==='result'){drawRes();if(res&&res.pv){res.rt-=dt;if(res.rt<=0){if(!net)start(lvl);else if(net.host){res.rt=99;netBegin()}}}}}
  g.restore();requestAnimationFrame(frame)}
 function finish(){
  if(rumOn){const win=P.hp>0;res={rum:1,win,out:rumOut,n:rumN-1,line:pick(win?LINES.win:LINES.lose)};scene='result';return}
@@ -141,7 +141,7 @@ function finish(){
   if(ch)stars[lvl]=1;lsSet('ss_stars',JSON.stringify(stars))}
  res={win,ch,line:pick(win?LINES.win:LINES.lose)};scene='result'}
 
-function tap(){if(scene==='menu')start(0>lvl?0:lvl);else if(scene==='result'){if(res.pv||res.rum){start(lvl);return}if(res.win){if(lvl<LEVELS.length-1)start(lvl+1);else{scene='menu';lvl=0}}else start(lvl)}}
+function tap(){if(net&&net.started){if(scene==='result'&&net.host)netBegin();return}if(scene==='menu')start(0>lvl?0:lvl);else if(scene==='result'){if(res.pv||res.rum){start(lvl);return}if(res.win){if(lvl<LEVELS.length-1)start(lvl+1);else{scene='menu';lvl=0}}else start(lvl)}}
 cv.addEventListener('pointerdown',e=>{if(scene==='menu'){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
  if(y>=110&&y<146){if(x>W/2-220&&x<W/2-10&&pvp){pvp=false;document.body.classList.remove('pvp')}else if(x>W/2+10&&x<W/2+220&&!pvp){pvp=true;rumSel=false;pickTurn=0;document.body.classList.add('pvp')}else if(x>W/2+230&&x<W/2+380){tagSel=!tagSel;if(tagSel)rumSel=false}else if(x>W/2-380&&x<W/2-230){rumSel=!rumSel;if(rumSel){tagSel=false;pvp=false;document.body.classList.remove('pvp')}}return}
  for(let i=0;i<CHARS.length;i++){const gx=120+(i%4)*240,gy=i<4?225:375;if(Math.abs(x-gx)<110&&Math.abs(y-gy)<76){if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;return}}
