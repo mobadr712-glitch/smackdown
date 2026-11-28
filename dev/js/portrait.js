@@ -28,8 +28,8 @@ function ptHUD(){g.setTransform(CS,0,0,CS,0,0);const S=W;
  pbar(22,82,260,16,P.sta/100,P.sta<STA.lo?'#ef476f':'#f4a261',false);pbar(S-282,82,260,16,E.sta/100,E.sta<STA.lo?'#ef476f':'#f4a261',true);
  pbar(22,108,260,10,P.meter/100,P.meter>=50?'#ffd166':'#118ab2',false);
  if(pvp)pbar(S-282,108,260,10,E.meter/100,E.meter>=50?'#ffd166':'#118ab2',true);
- txt(mmss(MATCH-fightT),S/2,50,50,fightT>MATCH-20?'#ef476f':'#fff');if(!pvp)txt('الجولة '+(lvl+1)+' من '+LEVELS.length,S/2,100,22,'#8ecae6');
- txt(pvp?'لاعبين اثنين':LEVELS[lvl].ch.txt,S/2,170,26,'#ffd166');
+ txt(mmss(MATCH-fightT),S/2,50,50,fightT>MATCH-20?'#ef476f':'#fff');if(!pvp&&!rumOn)txt('الجولة '+(lvl+1)+' من '+LEVELS.length,S/2,100,22,'#8ecae6');
+ txt(pvp?'لاعبين اثنين':rumOn?'رويال رامبل':LEVELS[lvl].ch.txt,S/2,170,26,'#ffd166');
  if(rumOn)txt('الرامبل: '+rumAlive().length+' جوّه | خرج '+rumOut+' | '+(rumQ.length?'الجاي '+Math.max(0,Math.ceil(rumT))+'ث':'الكل دخل'),S/2,142,22,'#ffd166');
  if(tagOn){if(benchP)txt('شريكك: '+benchP.ch.name+' '+Math.round(Math.max(0,benchP.hp)/benchP.max*100)+'%',22,142,20,benchP.hp>0?'#8ecae6':'#888','left');if(benchE)txt('شريكه: '+benchE.ch.name+' '+Math.round(Math.max(0,benchE.hp)/benchE.max*100)+'%',S-22,142,20,benchE.hp>0?'#f4a6a6':'#888','right')}
  {const h=hintTxt();if(h&&scene==='fight')txt(h,S/2,210,30,'#06d6a0')}
