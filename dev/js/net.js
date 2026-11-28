@@ -78,7 +78,7 @@ function nMqJoin(n,i){if(net!==n||typeof MQ==='undefined'){return false}if(n.con
  const gid=n.gid||(n.gid=Math.random().toString(36).slice(2,9)),top='sdwr/'+n.code+'/g/'+gid;n.status='بنجرب مسار بديل عن طريق سيرفر وسيط...';nd('مسار الوسيط '+i);nUI();
  let conn=null,tm=0,tries=0;const q=new MQ(MQB[i],(t,m)=>{if(net!==n||t!==top)return;let o;try{o=JSON.parse(m)}catch(e){return}if(!conn){conn=new MqConn(q,'sdwr/'+n.code+'/host',gid);n.conn=null;nWire(conn)}conn.recv(o)},st=>{
   if(st==='up'){nd('الوسيط '+i+' شغال');q.sub(top);tm=setInterval(()=>{if(net!==n||(conn&&conn.open)){clearInterval(tm);return}tries++;nd('طلب دخول '+tries);q.pub('sdwr/'+n.code+'/host',JSON.stringify({g:gid,m:{t:'join',g:gid}}));if(tries>8){clearInterval(tm);q.close();nMqJoin(n,i+1)}},1500)}
-  else if(!q.dead&&!(conn&&conn.open)){clearInterval(tm);q.close();nMqJoin(n,i+1)}});n.gq=q;return true}
+  else if(!q.dead&&!(conn&&conn.open)){clearInterval(tm);q.close();nMqJoin(n,i+1)}});n.gq=q;setTimeout(()=>{if(net===n&&!q.ready&&!q.dead&&!(conn&&conn.open)){nd('الوسيط '+i+' مردش');clearInterval(tm);q.close();nMqJoin(n,i+1)}},5000);return true}
 function netJoin(code,att){code=nNorm(code);if(code.length!==NLEN){nStatus('اكتب الكود ('+NLEN+' أرقام)');return}
  if(typeof Peer==='undefined'){nStatus('مكتبة الأونلاين مش شغالة');return}
  if(!att)nDG=[];att=att||1;nd('دخول '+code+(att>1?' #'+att:''));const old=att>1&&net&&!net.host?net:null;if(!old)netLeave();
