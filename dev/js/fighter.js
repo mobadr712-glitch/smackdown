@@ -10,6 +10,7 @@ function swapTag(side,auto){const act=side?E:P,b=side?benchE:benchP,o=side?P:E;i
  tagCd[side]=3;addText({x:b.x,y:GROUND-210,t:0,s:'تاج! '+b.ch.name,c:'#ffd166'});sfx('bell');return true}
 function start(l){rumOn=false;if(rumSel&&!pvp&&!tagSel)l=2;runId++;maxCombo=0;lvl=l;const L=pvp?PVL:LEVELS[l];const oi=(sel+1+(pvp?0:L.opp))%CHARS.length;
  P=mk(CHARS[sel],300,1,pvp?L.hp:100,false);E=mk(pvp?CHARS[sel2]:CHARS[oi===sel?(oi+1)%CHARS.length:oi],660,-1,L.hp,!pvp);
+ if(!pvp&&!net){E.max=E.hp=Math.round(L.hp*[.85,1,1.1,1.25][diff])}
  tagOn=!!tagSel;benchP=benchE=null;tagCd=[0,0];MATCH=tagOn?300:180;
  if(tagOn){const used=new Set([P.ch,E.ch]),nx=c0=>{for(let k=1;k<=CHARS.length;k++){const c=CHARS[(CHARS.indexOf(c0)+k)%CHARS.length];if(!used.has(c)){used.add(c);return c}}};
   benchP=mk(nx(P.ch),300,1,P.max,false);benchE=mk(nx(E.ch),660,-1,E.max,!pvp)}
@@ -22,7 +23,7 @@ function free(f){return f.st==='idle'||f.st==='walk'}
 function dist(){return Math.abs(P.x-E.x)}
 function tryAtk(f,k){if(!free(f))return;if(k==='taunt'){setSt(f,'taunt');f.meter=Math.min(100,f.meter+25);f.talk=1;crowdEx=1;cheer(.6);if(!f.ai){say=pick(LINES.taunt);sayT=2}return}if(k==='slam'&&f.meter<50)return;const cs=ATK[k]?ATK[k].sc:0;if(!canSpend(f,cs)){if(f.gasp<=0){f.gasp=1;addText({x:f.x,y:GROUND-200,t:0,s:'تعبان!',c:'#f4a261'});if(f.ai)f.cd=Math.max(f.cd,.7)}return}if(k==='slam')f.meter-=50;spend(f,cs);setSt(f,k);sfx('whoosh')}
 function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(d.st==='down'){if(type==='kick'||type==='wpn'){const sd=type==='wpn'&&a.wp?a.wp.dmg*.6:4;d.hp-=sd;sfx('kick');addFx(d.x,GROUND-40,'#ffd166',6);if(d.hp<=0)d.hp=0}return}
- let dmg=(type==='wpn'&&a.wp?a.wp.dmg:A.dmg)*(.85+Math.random()*.3)*staMul(a);
+ let dmg=(type==='wpn'&&a.wp?a.wp.dmg:A.dmg)*(.85+Math.random()*.3)*staMul(a)*(a.ai&&!pvp&&!net?DM[diff]:1);
  if(d.st==='block'&&type!=='slam'&&type!=='grab'){dmg*=.15;d.vx=A.kb*.3*a.face;sfx('block');addFx(d.x,GROUND-110,'#8ecae6',6);if(!d.ai){}else{}
   if(!a.ai){say=pick(LINES.block);sayT=1.5}}
  else{if(d.st==='block'&&type==='slam')dmg*=.8;
@@ -56,9 +57,11 @@ function inputFor(f,K,PR,dt){if(f.st==='ko'||scene!=='fight')return;const o=f===
  if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(K===keys?(dbl.left||dbl.right):K.dbl))f.run=1;if(K===keys)dbl.left=dbl.right=0;else K.dbl=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f);f.st='walk'}
   if(K.block&&free(f))setSt(f,'block');
   if(PR.pin)tryPin(f,o);else if(PR.punch)tryAtk(f,f.wp?'wpn':(f.run?'cline':'punch'));else if(PR.kick)tryAtk(f,'kick');else if(PR.slam)tryAtk(f,'slam');else if(PR.upper)tryAtk(f,'upper');else if(PR.hb)tryAtk(f,'hb');else if(PR.fly)tryAtk(f,'fly');else if(PR.grab)tryGrab(f,o);else if(PR.taunt)tryAtk(f,'taunt')}}
+const DIFFN=['سهل','عادي','صعب','أسطورة'],DM=[.7,1,1.15,1.3],DAI=[-.22,0,.12,.25];let diff=1;try{const v=localStorage.getItem('sdd');if(v!==null&&+v>=0&&+v<=3)diff=+v}catch(e){}
+function togDiff(){diff=(diff+1)%4;try{localStorage.setItem('sdd',diff)}catch(e){}}
 const DEF_PER={agg:1,cdMul:1,taunt:0,wpn:1,wpUse:1,retreatMul:1,rev:0,blk:1,circle:1,erratic:1,w:{punch:1,kick:1,upper:1,hb:1,fly:1,slam:1,grab:1},tw:{suplex:1,ddt:1,pslam:1,side:1}};
 function wpick(w,ok){let s=0;for(const k in w){if(ok&&!ok(k))continue;s+=w[k]}if(s<=0)return'punch';let r=Math.random()*s;for(const k in w){if(ok&&!ok(k))continue;r-=w[k];if(r<=0)return k}return'punch'}
-function aiThink(dt){const f=E,L=LEVELS[lvl];if(f.st==='ko'||scene!=='fight')return;
+function aiThink(dt){const f=E,L0=LEVELS[lvl],L=Object.assign({},L0,{ai:Math.max(.08,Math.min(1.15,L0.ai+DAI[diff]))});if(f.st==='ko'||scene!=='fight')return;
  const per=f.ch.perso||DEF_PER;
  f.cd-=dt;f.bl=(f.bl||0)-dt;
  if(f.st==='idle'||f.st==='walk'){
