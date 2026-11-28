@@ -8,12 +8,13 @@ function swapTag(side,auto){const act=side?E:P,b=side?benchE:benchP,o=side?P:E;i
  b.x=act.x;b.face=act.face;b.st='idle';b.t=0;b.vx=0;b.g=null;b.wp=act.wp;b.air=0;b.ko=0;b.did=0;b.cd=.6;act.wp=null;act.st='idle';act.t=0;
  if(side){E=b;benchE=act}else{P=b;benchP=act}
  tagCd[side]=3;addText({x:b.x,y:GROUND-210,t:0,s:'تاج! '+b.ch.name,c:'#ffd166'});sfx('bell');return true}
-function start(l){runId++;maxCombo=0;lvl=l;const L=pvp?PVL:LEVELS[l];const oi=(sel+1+(pvp?0:L.opp))%CHARS.length;
+function start(l){rumOn=false;if(rumSel&&!pvp&&!tagSel)l=2;runId++;maxCombo=0;lvl=l;const L=pvp?PVL:LEVELS[l];const oi=(sel+1+(pvp?0:L.opp))%CHARS.length;
  P=mk(CHARS[sel],300,1,pvp?L.hp:100,false);E=mk(pvp?CHARS[sel2]:CHARS[oi===sel?(oi+1)%CHARS.length:oi],660,-1,L.hp,!pvp);
  tagOn=!!tagSel;benchP=benchE=null;tagCd=[0,0];MATCH=tagOn?300:180;
  if(tagOn){const used=new Set([P.ch,E.ch]),nx=c0=>{for(let k=1;k<=CHARS.length;k++){const c=CHARS[(CHARS.indexOf(c0)+k)%CHARS.length];if(!used.has(c)){used.add(c);return c}}};
   benchP=mk(nx(P.ch),300,1,P.max,false);benchE=mk(nx(E.ch),660,-1,E.max,!pvp)}
  document.body.classList.toggle('tag',tagOn);
+ if(rumSel&&!pvp&&!tagSel)rumInit();
  fx=[];texts=[];fightT=0;combo=0;slams=0;res=null;scene='intro';arena=arenaSel>=0?arenaSel:[0,1,2,0,1][l%5];time=0;resetC();banner=pvp?'لاعب 1 × لاعب 2':'المرحلة '+(l+1)+': '+L.name;bt=2;document.body.classList.toggle('pvp',!!pvp)}
 let banner='',bt=0;
 function setSt(f,s){if(f.st==='ko')return;f.st=s;f.t=0;f.did=0}
