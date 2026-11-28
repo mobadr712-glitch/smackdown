@@ -1,4 +1,8 @@
 function stepG(dt){if(scene!=='fight')return;
+ if(tagOn){tagCd[0]=Math.max(0,tagCd[0]-dt);tagCd[1]=Math.max(0,tagCd[1]-dt);
+  [benchP,benchE].forEach(b=>{if(b&&b.hp>0)b.hp=Math.min(b.max,b.hp+dt*3)});
+  if(P.hp<=0&&benchP&&benchP.hp>0)swapTag(0,1);if(E.hp<=0&&benchE&&benchE.hp>0)swapTag(1,1);
+  if(!pvp&&E.ai&&E.hp>0&&E.hp/E.max<.3&&benchE&&benchE.hp>benchE.max*.5&&free(E))swapTag(1)}
  if(free(P))P.face=E.x>P.x?1:-1;if(pvp&&free(E))E.face=P.x>E.x?1:-1;
  [[P,E],[E,P]].forEach(([f,o])=>{if(f.st==='lock')stLock(f,dt);else if(f.st==='gm')stMove(f,dt);else if(f.st==='pin')stPin(f,dt);else if(f.st==='gh')stHold(f,dt);else if(f.st==='down')stDown(f,dt)});
  if(fightT>=MATCH&&P.hp>0&&E.hp>0){const lo=P.hp/P.max<=E.hp/E.max?P:E;lo.hp=0;pinWin=1;say='الوقت خلص: قرار الحكام',sayT=3;sfx('whistle')}}
