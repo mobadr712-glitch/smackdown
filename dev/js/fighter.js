@@ -23,11 +23,11 @@ function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(
   if(d.hp<=0){d.hp=0;d.st='ko';d.t=0;shake=24;say=pick(LINES.ko);sayT=3;sfx('ko');sfx('whistle');setTimeout(()=>shout(),500)}}}
 function addFx(x,y,c,n){for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*400,vy:-Math.random()*320,t:0,c})}
 function upd(f,o,dt){
- f.t+=dt*(ATK[f.st]?staMul(f):1);f.gasp-=dt;staTick(f,dt);f.talk-=dt;f.air-=dt;if(f.st==='fly'&&f.t<.4)f.x+=f.face*320*dt;if(f.st==='cline'&&f.t<.36)f.x+=f.face*430*dt;f.x+=f.vx*dt;f.vx*=Math.pow(.02,dt);f.x=Math.max(70,Math.min(W-70,f.x));if(f.st==='ko'){if(f.face<0)f.x=Math.min(f.x,W-260);else f.x=Math.max(f.x,260)}
+ f.t+=dt*(ATK[f.st]?staMul(f):1);f.gasp-=dt;staTick(f,dt);f.talk-=dt;f.air-=dt;if(f.st==='fly'&&f.t<.29)f.x+=f.face*320*dt;if(f.st==='cline'&&f.t<.26)f.x+=f.face*430*dt;f.x+=f.vx*dt;f.vx*=Math.pow(.02,dt);f.x=Math.max(70,Math.min(W-70,f.x));if(f.st==='ko'){if(f.face<0)f.x=Math.min(f.x,W-260);else f.x=Math.max(f.x,260)}
  if(f.st==='walk')f.st='idle';
  const A=ATK[f.st];
  if(A){if(!f.did&&f.t>=A.hit){f.did=1;const d=(o.x-f.x)*f.face;if(d>-10&&d<A.reach+20)applyHit(f,o,f.st)}if(f.t>=A.d){f.st='idle';f.t=0}}
- if(f.st==='hit'&&f.t>.3){f.st='idle'}if(f.st==='taunt'&&f.t>1){f.st='idle'}
+ if(f.st==='hit'&&f.t>.22){f.st='idle'}if(f.st==='taunt'&&f.t>1){f.st='idle'}
  if(f.st==='block'&&!(f.ai?f.bl>0:(pvp&&f===E?nk.block:keys.block))){f.st='idle'}
  if(f.st==='idle'||f.st==='walk'){if(f.ai){}}
 }
@@ -43,13 +43,16 @@ function aiThink(dt){const f=E,L=LEVELS[lvl];if(f.st==='ko'||scene!=='fight')ret
   const d=dist(),want=70+Math.random()*10;
   if(!f.wp&&items.length&&f.goal==null&&Math.random()<.003)f.goal=items[Math.random()*items.length|0].x;
   if(f.goal!=null){if(Math.abs(f.x-f.goal)<40){pickAt(f);f.goal=null}else{f.x+=Math.sign(f.goal-f.x)*210*dt;f.st='walk';f.face=f.goal>f.x?1:-1;return}}
-  if(f.cd<=0){
-   if(d>110){f.x+=-f.face*(160+L.ai*140)*dt;f.st='walk';if(d>125&&d<215&&Math.random()<.004+L.ai*.004)tryAtk(f,'cline')}
-   else{f.cd=(1.1-L.ai*.8)*(.6+Math.random()*.8);const r=Math.random();if(aiSpecial(f,d,r,L))return;
+  // ---- AI state machine: approach -> (circle while on cooldown | attack when ready) -> retreat when tired or hurt
+  const dir=P.x>f.x?1:-1;f.ait=(f.ait||0)-dt;if(!f.ais)f.ais='approach';
+  if(f.ais!=='retreat'&&(f.sta<22||(f.hp<f.max*.2&&Math.random()<.004))){f.ais='retreat';f.ait=1.1+Math.random()*.6}
+  if(f.ais==='retreat'){if(f.ait<=0||f.sta>65||f.x<95||f.x>W-95){f.ais='approach'}else{f.x-=dir*140*dt*staMul(f);f.st='walk';return}}
+  if(d>115){f.ais='approach';f.x+=dir*(160+L.ai*140)*dt*staMul(f);f.st='walk';if(f.cd<=0&&d>125&&d<215&&Math.random()<.004+L.ai*.004)tryAtk(f,'cline')}
+  else if(f.cd>0){f.ais='circle';if(f.ait<=0){f.ait=.5+Math.random()*.7;f.cs=Math.random()<.5?1:-1}
+   if(d<68)f.x-=dir*90*dt;else f.x+=(f.cs||1)*60*dt*(Math.random()<.5?1:.4);f.st='walk'}
+  else{f.ais='attack';f.cd=(1.1-L.ai*.8)*(.6+Math.random()*.8);const r=Math.random();if(aiSpecial(f,d,r,L))return;
     if(P.st==='block'&&r<.4)tryAtk(f,'grab');else if(r<.15+L.ai*.1&&(P.st==='punch'||P.st==='kick'))setSt(f,'block'),f.bl=.5;
     else if(f.meter>=50&&r<.5)tryAtk(f,'slam');else if(r<.6)tryAtk(f,'punch');else if(r<.75)tryAtk(f,'kick');else if(r<.82)tryAtk(f,'upper');else if(r<.88)tryAtk(f,'hb');else if(r<.93&&d>80)tryAtk(f,'fly');else{f.x+=f.face*60}}
-  } else if(d>140){f.x+=-f.face*100*dt;f.st='walk'}
-  else if(d<60)f.x+=f.face*80*dt;
   if(P.st==='punch'||P.st==='kick'||P.st==='slam'){if(d<110&&f.st==='idle'&&Math.random()<L.ai*.04){setSt(f,'block');f.bl=.45}}
  }
  if(!inGS(f)&&f.st!=='down')f.face=P.x>f.x?1:-1}
