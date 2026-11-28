@@ -25,8 +25,8 @@ const pick=a=>a[Math.random()*a.length|0];
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let stars={};try{stars=JSON.parse(lsGet('ss_stars')||'{}')||{}}catch(e){stars={}}
 // ---- sharp canvas on high-DPI screens: backing store follows CSS size x devicePixelRatio (logical coords stay 960x540)
-let CS=1;
+let CS=1,PT=false;const PA=1.2;
 function fitCanvas(){const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(window.devicePixelRatio||1,2.5);
- const w=Math.max(W,Math.min(1920,Math.round(r.width*dpr)));const h=Math.round(w*H/W);
+ const w=Math.max(W,Math.min(1920,Math.round(r.width*dpr)));const h=PT?Math.round(w*PA):Math.round(w*H/W);
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}CS=cv.width/W}
 window.addEventListener('resize',fitCanvas);window.addEventListener('orientationchange',()=>setTimeout(fitCanvas,200));fitCanvas();
