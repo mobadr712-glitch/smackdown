@@ -1,9 +1,19 @@
 // ---- fighter
 function mk(ch,x,face,hp,isAI){return{ch,x,face,hp,max:hp,meter:0,sta:100,staT:0,gasp:0,vx:0,st:'idle',t:0,did:0,ai:isAI,pose:null,rot:0,cd:0,hitsTaken:0,tw:0,talk:0,air:0,g:null,oy:0,rt:0,fd:0,wp:null,run:0,goal:null,ko:0}}
 let hitFl=0,lastLow=-99,maxCombo=0,P,E,lvl=0,scene='menu',sel=0,sel2=1,pickTurn=0,time=0,fx=[],texts=[],shake=0,say='',sayT=0,fightT=0,combo=0,slams=0,res=null,flash=0;
-let runId=0;
+let runId=0,tagOn=false,tagSel=false,benchP=null,benchE=null,tagCd=[0,0];
+function swapTag(side,auto){const act=side?E:P,b=side?benchE:benchP,o=side?P:E;if(!tagOn||!b||b.hp<=0||scene!=='fight')return false;
+ if(!auto&&(!free(act)||tagCd[side]>0))return false;
+ [o,act].forEach(f=>{if(['lock','locked','gm','gd','gh','held','pin','pinned'].includes(f.st)){f.st='idle';f.t=0}f.g=null});pg=null;pinWin=0;
+ b.x=act.x;b.face=act.face;b.st='idle';b.t=0;b.vx=0;b.g=null;b.wp=act.wp;b.air=0;b.ko=0;b.did=0;b.cd=.6;act.wp=null;act.st='idle';act.t=0;
+ if(side){E=b;benchE=act}else{P=b;benchP=act}
+ tagCd[side]=3;addText({x:b.x,y:GROUND-210,t:0,s:'تاج! '+b.ch.name,c:'#ffd166'});sfx('bell');return true}
 function start(l){runId++;maxCombo=0;lvl=l;const L=pvp?PVL:LEVELS[l];const oi=(sel+1+(pvp?0:L.opp))%CHARS.length;
  P=mk(CHARS[sel],300,1,pvp?L.hp:100,false);E=mk(pvp?CHARS[sel2]:CHARS[oi===sel?(oi+1)%CHARS.length:oi],660,-1,L.hp,!pvp);
+ tagOn=!!tagSel;benchP=benchE=null;tagCd=[0,0];MATCH=tagOn?300:180;
+ if(tagOn){const used=new Set([P.ch,E.ch]),nx=c0=>{for(let k=1;k<=CHARS.length;k++){const c=CHARS[(CHARS.indexOf(c0)+k)%CHARS.length];if(!used.has(c)){used.add(c);return c}}};
+  benchP=mk(nx(P.ch),300,1,P.max,false);benchE=mk(nx(E.ch),660,-1,E.max,!pvp)}
+ document.body.classList.toggle('tag',tagOn);
  fx=[];texts=[];fightT=0;combo=0;slams=0;res=null;scene='intro';arena=arenaSel>=0?arenaSel:[0,1,2,0,1][l%5];time=0;resetC();banner=pvp?'لاعب 1 × لاعب 2':'المرحلة '+(l+1)+': '+L.name;bt=2;document.body.classList.toggle('pvp',!!pvp)}
 let banner='',bt=0;
 function setSt(f,s){if(f.st==='ko')return;f.st=s;f.t=0;f.did=0}
@@ -38,6 +48,7 @@ function upd(f,o,dt){
 function playerInput(dt){inputFor(P,keys,press,dt);for(const k in press)press[k]=0;
  if(pvp){inputFor(E,nk,np2,dt);for(const k in np2)np2[k]=0}}
 function inputFor(f,K,PR,dt){if(f.st==='ko'||scene!=='fight')return;const o=f===P?E:P;
+ if(PR.tag&&tagOn){swapTag(f===P?0:1);return}
  if(!free(f)){grapInput(f,o,K,PR);return}
  if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(dbl.left||dbl.right))f.run=1;dbl.left=dbl.right=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f);f.st='walk'}
   if(K.block&&free(f))setSt(f,'block');
