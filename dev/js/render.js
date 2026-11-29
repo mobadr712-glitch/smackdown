@@ -167,6 +167,6 @@ document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(mus
 
 // hit flash + dark vignette (screen space)
 function drawFlash(dt){const w=cv.width/CS,h=cv.height/CS;g.setTransform(CS,0,0,CS,0,0);
- if(scene==='fight'||scene==='intro'){const gr=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);gr.addColorStop(0,'rgba(0,0,10,0)');gr.addColorStop(1,'rgba(0,0,10,.55)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
+ if(!u3&&(scene==='fight'||scene==='intro')){const gr=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);gr.addColorStop(0,'rgba(0,0,10,0)');gr.addColorStop(1,'rgba(0,0,10,.55)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
  if(hitFl>0){g.fillStyle='rgba(255,30,30,'+Math.min(.35,hitFl*1.3)+')';g.fillRect(0,0,w,h);hitFl=Math.max(0,hitFl-(1/60))}
  if(P&&scene==='fight'&&P.hp/P.max<.25&&P.hp>0){const p=.12+.08*Math.sin(time*8);g.strokeStyle='rgba(255,0,0,'+p+')';g.lineWidth=26;g.strokeRect(0,0,w,h)}}
