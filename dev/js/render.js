@@ -85,7 +85,8 @@ function menuTop(){
  g.fillStyle=rumSel?'#ffd16644':'#ffffff14';g.fillRect(W/2-380,112,150,30);g.strokeStyle=rumSel?'#ffd166':'#fff5';g.lineWidth=rumSel?3:1.5;g.strokeRect(W/2-380,112,150,30);txt('رويال رامبل: '+(rumSel?'شغال':'مقفول'),W/2-305,133,14,rumSel?'#ffd166':'#ddd');
  g.fillStyle=tagSel?'#ffd16644':'#ffffff14';g.fillRect(W/2+230,112,150,30);g.strokeStyle=tagSel?'#ffd166':'#fff5';g.lineWidth=tagSel?3:1.5;g.strokeRect(W/2+230,112,150,30);txt('تاج 2×2: '+(tagSel?'شغال':'مقفول'),W/2+305,133,15,tagSel?'#ffd166':'#ddd');
  txt('ضد الكمبيوتر',W/2-115,133,16,!pvp?'#ffd166':'#ddd');txt('لاعبين اثنين',W/2+115,133,16,pvp?'#ffd166':'#ddd');
- CHARS.forEach((c,i)=>{const gx=120+(i%4)*240,gy=i<4?225:375;txt((i===sel?'✔ ':'')+(pvp&&i===sel2?'◆ ':'')+c.name,gx,gy+58,17,i===sel?'#ffd166':(pvp&&i===sel2)?'#06d6a0':'#fff')});
+ function statBars(x,y,c){const s=c.stat||{pw:.5,sp:.5,df:.5};[['قوة','pw','#ff6b6b'],['سرعة','sp','#ffd166'],['دفاع','df','#8ecae6']].forEach(([n,k,col],j)=>{const yy=y+j*9;g.fillStyle='#ffffff22';g.fillRect(x-45,yy,70,5);g.fillStyle=col;g.fillRect(x-45,yy,70*(.15+.85*s[k]),5);txt(n,x+50,yy+6,9,'#ddd','right')})}
+CHARS.forEach((c,i)=>{const gx=120+(i%4)*240,gy=i<4?225:375;if(i===sel||(pvp&&i===sel2))statBars(gx,gy+66,c);txt((i===sel?'✔ ':'')+(pvp&&i===sel2?'◆ ':'')+c.name,gx,gy+58,17,i===sel?'#ffd166':(pvp&&i===sel2)?'#06d6a0':'#fff')});
  const AN=['الدوّار','العمارات','رويال روك جيم','تلقائي (عشوائي)'];txt('اختار الحلبة:',240,488,13,'#fff','right');
  for(let i=0;i<4;i++){const x0=250+i*110,on=(i<3?arenaSel===i:arenaSel===-1);if(i<3){const im=ARENAS[i];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x0,462,100,34)}else{g.fillStyle='#222';g.fillRect(x0,462,100,34);txt('تلقائي',x0+50,484,14,'#fff')}
   g.strokeStyle=on?'#ffd166':'#fff5';g.lineWidth=on?4:1.5;g.strokeRect(x0,462,100,34);if(i<3)txt(AN[i],x0+50,512,on?12:11,on?'#ffd166':'#ddd')}
