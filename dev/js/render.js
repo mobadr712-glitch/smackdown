@@ -109,7 +109,7 @@ const c3=document.getElementById('c3');
 function tog3(){mode3=!mode3;try{localStorage.setItem('sd3',mode3?'1':'0')}catch(e){}if(mode3)init3()}
 function init3(){if(init3.d||!window.R3D)return;init3.d=1;R3D.init(c3)}
 if(mode3)setTimeout(init3,300);
-function frame(ts){const dt=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));frame.l=ts;time+=dt;if(net)netTick(dt);
+function frame(ts){const dt0=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));let dt=dt0;if(window.__hs>0&&!net){window.__hs-=dt0;dt=dt0*.06}frame.l=ts;time+=dt;if(net)netTick(dt);
  if(!LO.width||LO.width!==480){LO.width=480;LO.height=270}
  const lg=LO.getContext('2d');g=lg;lg.setTransform(.5,0,0,.5,0,0);lg.clearRect(0,0,W,H);HS=[];
  if(scene==='menu'){if(u3){u3=false;document.body.classList.remove('d3')}menuLo()}
