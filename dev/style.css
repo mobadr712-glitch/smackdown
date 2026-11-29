@@ -87,3 +87,60 @@ body.d3:not(.pt) #stage{background:transparent}
 #t_fs.ok{display:block}
 @media (max-aspect-ratio:3/2){body:not(.pt) #tb{top:auto;bottom:10px;right:6px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}body:not(.pt) .t{min-width:0;height:26px;font-size:11px;padding:0 6px}}
 body.d3 #c{background:transparent!important}
+
+
+/* Character creator */
+#wrestler-editor[hidden]{display:none!important}
+.wce-overlay{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(3,6,14,.88);backdrop-filter:blur(8px);direction:rtl;touch-action:auto;overflow:auto}
+.wce-panel{width:min(680px,100%);max-height:min(94dvh,850px);overflow:auto;background:linear-gradient(145deg,#171e31,#0d1220);border:1px solid #ffffff25;border-radius:20px;padding:20px;box-shadow:0 25px 80px #000b;color:#f8fafc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:pan-y}
+.wce-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.wce-kicker{font-size:10px;font-weight:900;letter-spacing:1.4px;color:#38bdf8}
+.wce-header h2{margin:3px 0 0;font-size:21px}
+.wce-icon{width:38px;height:38px;border-radius:11px;border:1px solid #ffffff25;background:#ffffff10;color:white;font-size:25px;line-height:1;cursor:pointer}
+.wce-toolbar{display:flex;align-items:end;gap:10px;margin-bottom:14px}
+.wce-select-field{flex:1;min-width:0}
+.wce-field{display:flex;flex-direction:column;gap:5px;color:#cbd5e1;font-size:12px;font-weight:700}
+.wce-field input,.wce-field select{width:100%;min-width:0;height:40px;border:1px solid #34415b;border-radius:9px;background:#202a40;color:#fff;padding:8px 10px;font:inherit;touch-action:auto}
+.wce-field input[type=color]{padding:4px;height:42px}
+.wce-field input:focus,.wce-field select:focus{outline:2px solid #38bdf8;outline-offset:1px}
+.wce-actions-top{display:flex;gap:6px;flex-wrap:wrap}
+.wce-btn{min-height:40px;padding:9px 13px;border:1px solid transparent;border-radius:10px;font:700 12px system-ui;cursor:pointer;touch-action:manipulation}
+.wce-btn:disabled{opacity:.35;cursor:not-allowed}
+.wce-secondary{background:#27334a;border-color:#ffffff18;color:#e2e8f0}
+.wce-primary{background:#22c55e;color:#05210e}
+.wce-danger{background:#4b202c;border-color:#9f334b;color:#fecdd3}
+.wce-grid{display:grid;grid-template-columns:1fr 1fr 100px 100px;gap:10px;margin-bottom:14px}
+.wce-wide{grid-column:1/-1}
+.wce-stats{padding:14px;border:1px solid #ffffff18;border-radius:14px;background:#0a1020}
+.wce-stats-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wce-stats-head strong{font-size:14px}
+#wce-rating{font-size:12px;font-weight:900;color:#ffd166;background:#ffd16618;padding:5px 9px;border-radius:20px}
+.wce-stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.wce-stat{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:11px;color:#cbd5e1}
+.wce-stat span{display:flex;justify-content:space-between;gap:4px;font-weight:800}
+.wce-stat b{color:#fff;font-variant-numeric:tabular-nums}
+.wce-stat input{width:100%;accent-color:#38bdf8;touch-action:auto}
+.wce-record{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:#94a3b8;font-size:11px}
+.wce-record b{color:#fff}
+#wce-glb-note{margin-right:auto;color:#7dd3fc}
+.wce-error{min-height:18px;margin:8px 0;color:#fda4af;font-size:12px}
+.wce-footer{display:flex;gap:10px}
+.wce-footer .wce-primary{flex:1}
+@media(max-width:560px){
+ .wce-overlay{padding:7px;align-items:flex-start}
+ .wce-panel{max-height:calc(100dvh - 14px);padding:14px;border-radius:15px}
+ .wce-header h2{font-size:18px}
+ .wce-toolbar{align-items:stretch;flex-direction:column}
+ .wce-actions-top>*{flex:1}
+ .wce-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .wce-grid .wce-field:nth-child(3),.wce-grid .wce-field:nth-child(4){grid-column:auto}
+ .wce-stat-grid{grid-template-columns:1fr 1fr;gap:8px 14px}
+ .wce-stat:last-child{grid-column:1/-1}
+ .wce-record{gap:8px}
+ .wce-btn{min-height:44px}
+}
+
+#pm-c{max-height:32vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#pm-c .pm-card{touch-action:manipulation}
+
+.wce-field input,.wce-field select{user-select:text;-webkit-user-select:text}
