@@ -80,3 +80,8 @@ body.d3 #c{background:transparent}
 body.pt #c3{bottom:auto}
 
 #ndiag{font-size:10px;color:#9aa;direction:rtl;min-height:14px;word-break:break-word}
+
+body.d3:not(.pt) #c3{position:fixed!important;left:0;top:0;right:auto;bottom:auto;margin:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;z-index:0}
+body.d3:not(.pt) #stage{background:transparent}
+#t_fs{display:none}
+#t_fs.ok{display:block}
