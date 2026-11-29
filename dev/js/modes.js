@@ -64,3 +64,19 @@ aiThink=function(dt){if(prac&&!pvp&&!rumOn&&E.ai){E.hp=Math.max(E.hp,500);if(P.h
  b.onclick=()=>{try{if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}}catch(e){}};
  const up=()=>{b.textContent=isFs()?'خروج من الشاشة الكاملة':'ملء الشاشة';setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
  document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up)})();
+
+/* ---- breakable table + live star rating (offline only) ---- */
+document.addEventListener('DOMContentLoaded',()=>{
+ const st=document.createElement('div');st.id='stars';st.style.cssText='position:fixed;top:52px;left:8px;z-index:3;font:800 13px system-ui;color:#ffd166;text-shadow:0 1px 4px #000;pointer-events:none;direction:ltr;display:none';document.body.appendChild(st);
+ const _sg=stepG,_ah=applyHit;let lastStars='';
+ window.__sc=0;
+ applyHit=function(a,d,type){const h0=d.hp;_ah(a,d,type);const loss=Math.max(0,h0-d.hp);if(scene==='fight'){window.__sc+=loss*.5+(type==='slam'?6:type==='wpn'?5:type==='upper'?3:1);
+  const T=window.__tbl;if(!net&&T&&T.alive&&(type==='slam'||type==='wpn'||type==='upper')&&Math.abs(d.x-T.x)<185)brkT(d)}};
+ function brkT(d){const T=window.__tbl;T.alive=false;T.brk=0;T.bx=d.x;window.__sc+=14;d.hp=Math.max(1,d.hp-16);sfx('kick');sfx('slam');addFx(T.x,GROUND-30,'#c68642',22);addText({x:T.x,y:GROUND-220,t:0,s:'الترابيزة اتكسرت!',c:'#ffd166'})}
+ stepG=function(dt){if(fightT<dt*2+.02||!window.__tbl){window.__tbl=net?null:{x:480,alive:true,brk:0};window.__sc=0}_sg(dt);
+  if(scene!=='fight'){st.style.display='none';return}
+  const T=window.__tbl;[P,E].forEach(f=>{if(T&&T.alive&&!net&&f.st==='down'&&f._ps!=='down'&&Math.abs(f.x-T.x)<150)brkT(f);f._ps=f.st});
+  if(T&&!T.alive)T.brk+=dt;
+  const s=Math.max(1,Math.min(5,1+window.__sc/70));window.__hype=Math.min(1,window.__sc/300);const full=Math.floor(s),half=s-full>=.5;const t='★'.repeat(full)+(half?'½':'')+'☆'.repeat(5-full-(half?1:0));
+  if(t!==lastStars){lastStars=t;st.textContent=t}st.style.display='block'};
+});
