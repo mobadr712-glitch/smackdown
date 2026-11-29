@@ -4,8 +4,8 @@ let camX=480,camW=560;
 function fitLayout(){const vv=window.visualViewport,vh=Math.round(vv?vv.height:innerHeight),vw=Math.round(vv?vv.width:innerWidth);const p=vh>vw*1.15;if(p!==PT){PT=p;document.body.classList.toggle('pt',p)}
  const wrap=document.getElementById('wrap'),pad=document.getElementById('pad');
  if(p){wrap.style.height=vh+'px';wrap.style.bottom='auto';
-  const padB=parseFloat(getComputedStyle(pad).paddingBottom)||50,gw=Math.min(0.58*vw,320),bsw=(gw-14)/3,minCtl=3*bsw+14+6+padB;
-  const ch=Math.min(1.35*vw,Math.max(0.8*vw,vh-minCtl)),ctl=vh-ch,bs=Math.max(44,Math.min(bsw,(ctl-6-padB-14)/3));
+  const padB=parseFloat(getComputedStyle(pad).paddingBottom)||50,gw=Math.min(0.5*vw,270),bsw=(gw-14)/3,minCtl=3*bsw+14+6+padB;
+  const ch=Math.min(1.8*vw,Math.max(0.8*vw,vh-minCtl)),ctl=vh-ch,bs=Math.max(40,Math.min(bsw,(ctl-6-padB-14)/3));
   PA=ch/vw;cv.style.aspectRatio='1/'+PA.toFixed(4);document.documentElement.style.setProperty('--bs',bs.toFixed(1)+'px');
   const sk=Math.min(0.3*vw,3*bs+14,170);document.documentElement.style.setProperty('--sk',sk.toFixed(1)+'px')}
  else{wrap.style.height=vh+'px';wrap.style.bottom='auto';cv.style.aspectRatio=''}
