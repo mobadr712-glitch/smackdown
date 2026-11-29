@@ -23,7 +23,7 @@ function free(f){return f.st==='idle'||f.st==='walk'}
 function dist(){return Math.abs(P.x-E.x)}
 function tryAtk(f,k){if(!free(f))return;if(k==='taunt'){setSt(f,'taunt');f.meter=Math.min(100,f.meter+25);f.talk=1;crowdEx=1;cheer(.6);if(!f.ai){say=pick(LINES.taunt);sayT=2}return}if(k==='slam'&&f.meter<50)return;const cs=ATK[k]?ATK[k].sc:0;if(!canSpend(f,cs)){if(f.gasp<=0){f.gasp=1;addText({x:f.x,y:GROUND-200,t:0,s:'تعبان!',c:'#f4a261'});if(f.ai)f.cd=Math.max(f.cd,.7)}return}if(k==='slam')f.meter-=50;spend(f,cs);setSt(f,k);sfx('whoosh')}
 function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(d.st==='down'){if(type==='kick'||type==='wpn'){const sd=type==='wpn'&&a.wp?a.wp.dmg*.6:4;d.hp-=sd;sfx('kick');addFx(d.x,GROUND-40,'#ffd166',6);if(d.hp<=0)d.hp=0}return}
- let dmg=(type==='wpn'&&a.wp?a.wp.dmg:A.dmg)*(.85+Math.random()*.3)*staMul(a)*(a.ai&&!pvp&&!net?DM[diff]:1);
+ let dmg=(type==='wpn'&&a.wp?a.wp.dmg:A.dmg)*(.85+Math.random()*.3)*staMul(a)*(a.ai&&!pvp&&!net?DM[diff]:1)*powMul(a)*defMul(d);
  if(d.st==='block'&&type!=='slam'&&type!=='grab'){dmg*=.15;d.vx=A.kb*.3*a.face;sfx('block');addFx(d.x,GROUND-110,'#8ecae6',6);if(!d.ai){}else{}
   if(!a.ai){say=pick(LINES.block);sayT=1.5}}
  else{if(d.st==='block'&&type==='slam')dmg*=.8;
@@ -39,6 +39,7 @@ function applyHit(a,d,type){const A=ATK[type];if(d.st==='ko'||inGS(d))return;if(
   if(d.hp<=0){d.hp=0;d.st='ko';d.t=0;shake=24;say=pick(LINES.ko);sayT=3;sfx('ko');sfx('whistle');setTimeout(()=>shout(),500)}}}
 function addFx(x,y,c,n){for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*400,vy:-Math.random()*320,t:0,c})}
 function upd(f,o,dt){
+ if(f.meter>=100&&!f.fr){f.fr=1;if(scene==='fight'&&!f.ai){addText({x:f.x,y:GROUND-230,t:0,s:'القاضية جاهزة!',c:'#ffd166'});sfx('bell');cheer(.7)}}else if(f.meter<100)f.fr=0;
  f.t+=dt*(ATK[f.st]?staMul(f):1);f.gasp-=dt;staTick(f,dt);f.talk-=dt;f.air-=dt;if(f.st==='fly'&&f.t<.29)f.x+=f.face*320*dt;if(f.st==='cline'&&f.t<.26)f.x+=f.face*430*dt;f.x+=f.vx*dt;f.vx*=Math.pow(.02,dt);if(!f.toss)f.x=Math.max(70,Math.min(W-70,f.x));if(f.st==='ko'&&!f.toss){if(f.face<0)f.x=Math.min(f.x,W-260);else f.x=Math.max(f.x,260)}
  if(f.st==='walk')f.st='idle';
  const A=ATK[f.st];
@@ -54,11 +55,15 @@ function playerInput(dt){if(net){netPre();const pk=net.host?keys:rkeys,pp=net.ho
 function inputFor(f,K,PR,dt){if(f.st==='ko'||scene!=='fight')return;const o=f===P?E:P;
  if(PR.tag&&tagOn){swapTag(f===P?0:1);return}
  if(!free(f)){grapInput(f,o,K,PR);return}
- if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(K===keys?(dbl.left||dbl.right):K.dbl))f.run=1;if(K===keys)dbl.left=dbl.right=0;else K.dbl=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f);f.st='walk'}
+ if(free(f)){let m=(K.right?1:0)-(K.left?1:0);if(m&&!f.ai&&(K===keys?(dbl.left||dbl.right):K.dbl))f.run=1;if(K===keys)dbl.left=dbl.right=0;else K.dbl=0;if(!m)f.run=0;if(m){f.x+=m*(f.run?400:230)*dt*staMul(f)*spdMul(f);f.st='walk'}
   if(K.block&&free(f))setSt(f,'block');
   if(PR.pin)tryPin(f,o);else if(PR.punch)tryAtk(f,f.wp?'wpn':(f.run?'cline':'punch'));else if(PR.kick)tryAtk(f,'kick');else if(PR.slam)tryAtk(f,'slam');else if(PR.upper)tryAtk(f,'upper');else if(PR.hb)tryAtk(f,'hb');else if(PR.fly)tryAtk(f,'fly');else if(PR.grab)tryGrab(f,o);else if(PR.taunt)tryAtk(f,'taunt')}}
 const DIFFN=['سهل','عادي','صعب','أسطورة'],DM=[.7,1,1.15,1.3],DAI=[-.22,0,.12,.25];let diff=1;try{const v=localStorage.getItem('sdd');if(v!==null&&+v>=0&&+v<=3)diff=+v}catch(e){}
 function togDiff(){diff=(diff+1)%4;try{localStorage.setItem('sdd',diff)}catch(e){}}
+function rawStat(c){const p=c.perso||DEF_PER;return{pw:p.w.slam*1.2+p.w.upper+p.w.hb*.8+p.tw.pslam*.6,sp:p.agg+.6/p.cdMul+.1*p.circle,df:p.blk+.3*(1-p.retreatMul*.1)}}
+function initStats(){const R=CHARS.map(rawStat);for(const k of['pw','sp','df']){const v=R.map(r=>r[k]),lo=Math.min(...v),hi=Math.max(...v);CHARS.forEach((c,i)=>{c.stat=c.stat||{};c.stat[k]=hi>lo?(v[i]-lo)/(hi-lo):.5})}}
+const stOf=f=>(f&&f.ch&&f.ch.stat)||{pw:.5,sp:.5,df:.5};
+const powMul=f=>.92+.16*stOf(f).pw,spdMul=f=>.94+.12*stOf(f).sp,defMul=f=>1.06-.12*stOf(f).df;
 const DEF_PER={agg:1,cdMul:1,taunt:0,wpn:1,wpUse:1,retreatMul:1,rev:0,blk:1,circle:1,erratic:1,w:{punch:1,kick:1,upper:1,hb:1,fly:1,slam:1,grab:1},tw:{suplex:1,ddt:1,pslam:1,side:1}};
 function wpick(w,ok){let s=0;for(const k in w){if(ok&&!ok(k))continue;s+=w[k]}if(s<=0)return'punch';let r=Math.random()*s;for(const k in w){if(ok&&!ok(k))continue;r-=w[k];if(r<=0)return k}return'punch'}
 function aiThink(dt){const f=E,L0=LEVELS[lvl],L=Object.assign({},L0,{ai:Math.max(.08,Math.min(1.15,L0.ai+DAI[diff]))});if(f.st==='ko'||scene!=='fight')return;
@@ -84,3 +89,5 @@ function aiThink(dt){const f=E,L0=LEVELS[lvl],L=Object.assign({},L0,{ai:Math.max
  if(!inGS(f)&&f.st!=='down')f.face=P.x>f.x?1:-1}
 
 const LINES2={low:['صحصح يا بطل، الجمهور بيتفرج!','دمك خف أوي، تعبان؟','ده انت قربت تنام!','الحكم بيجهز العد عليك'],rare:['ضربة تتحط في متحف الفشل','اللقطة دي هتتعمل ميم','حتى الحكم ضحك']};
+
+initStats();
