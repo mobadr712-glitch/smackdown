@@ -42,3 +42,10 @@ finish=function(){
   scene='result';return}}
 const _ai=aiThink;
 aiThink=function(dt){if(prac&&!pvp&&!rumOn&&E.ai){E.hp=Math.max(E.hp,500);if(P.hp<P.max*.5)P.hp=P.max;return}_ai(dt)};
+
+// ---- fullscreen button
+(function(){const b=document.getElementById('t_fs'),de=document.documentElement;if(!b)return;const can=de.requestFullscreen||de.webkitRequestFullscreen;if(!can)return;b.classList.add('ok');
+ const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ b.onclick=()=>{try{if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}}catch(e){}};
+ const up=()=>{b.textContent=isFs()?'خروج من الشاشة الكاملة':'ملء الشاشة';setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
+ document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up)})();
