@@ -194,6 +194,11 @@
           <div><div class="wce-kicker">WRESTLER ROSTER & CREATOR</div><h2 id="wce-title">إنشاء وتعديل المصارعين</h2></div>
           <button type="button" class="wce-icon" data-action="close" aria-label="إغلاق">×</button>
         </header>
+        <section class="wce-hero" aria-label="معاينة المصارع">
+          <div class="wce-avatar-wrap"><div class="wce-avatar" id="wce-avatar"><span id="wce-avatar-mark">★</span></div><span class="wce-avatar-tag">SUPERSTAR</span></div>
+          <div class="wce-hero-copy"><span class="wce-overline">FIGHTER PROFILE</span><strong id="wce-preview-name">NEW STAR</strong><span id="wce-preview-nick">Rising Contender</span><div class="wce-hero-meta"><span id="wce-preview-record">0W — 0L</span><span class="wce-rating-pill" id="wce-preview-rating">OVR 75</span></div></div>
+          <div class="wce-hero-mark">W</div>
+        </section>
         <div class="wce-toolbar">
           <label class="wce-field wce-select-field"><span>اختار مصارع</span><select id="wce-select"></select></label>
           <div class="wce-actions-top">
@@ -237,7 +242,20 @@
     function updateRating() {
       const values = STAT_KEYS.map(k => Number($(k).value));
       STAT_KEYS.forEach(k => { $('v-' + k).textContent = $(k).value; });
-      $('rating').textContent = 'OVR ' + Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+      const rating = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+      $('rating').textContent = 'OVR ' + rating;
+      $('preview-rating').textContent = 'OVR ' + rating;
+      updatePreview();
+    }
+    function updatePreview() {
+      const name = cleanText($('name').value, 32) || 'NEW STAR';
+      const nick = cleanText($('nickname').value, 40) || 'Rising Contender';
+      $('preview-name').textContent = name.toUpperCase();
+      $('preview-nick').textContent = nick;
+      $('preview-record').textContent = (draft ? draft.wins : 0) + 'W — ' + (draft ? draft.losses : 0) + 'L';
+      $('avatar').style.setProperty('--avatar-skin', $('skin').value || '#d99b72');
+      $('avatar').style.setProperty('--avatar-gear', $('gear').value || '#ef4444');
+      $('avatar-mark').textContent = (name.trim()[0] || '★').toUpperCase();
     }
     function refreshSelect() {
       const select = $('select');
@@ -273,6 +291,7 @@
       $('losses').textContent = draft.losses;
       $('error').textContent = '';
       updateRating();
+      updatePreview();
       const del = overlay.querySelector('[data-action="delete"]');
       del.disabled = defaultById.has(draft.id);
     }
@@ -353,6 +372,7 @@
       $('losses').textContent = '0';
       $('error').textContent = '';
       updateRating();
+      updatePreview();
       overlay.querySelector('[data-action="delete"]').disabled = false;
     }
     function removeCurrent() {
@@ -387,6 +407,7 @@
     });
     $('select').addEventListener('change', () => loadDraft($('select').value));
     STAT_KEYS.forEach(k => $(k).addEventListener('input', updateRating));
+    ['name','nickname','skin','gear'].forEach(k => $(k).addEventListener('input', updatePreview));
     document.addEventListener('keydown', event => {
       if (!overlay.hidden && event.key === 'Escape') { event.preventDefault(); close(); }
     });
