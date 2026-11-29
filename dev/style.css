@@ -18,7 +18,7 @@ canvas{image-rendering:auto;background:#222;max-width:100%;max-height:100%;aspec
 #pt{display:none}
 body.pt #stage{flex:none;align-items:flex-start}
 body.pt canvas{width:100%;height:auto;max-height:none;max-width:none}
-body.pt #pad{display:flex;flex:1;min-height:0;padding:6px 10px calc(46px + env(safe-area-inset-bottom));direction:ltr;align-items:flex-end}
+body.pt #pad{display:flex;flex:1;min-height:0;padding:4px 10px calc(40px + env(safe-area-inset-bottom));direction:ltr;align-items:flex-end}
 body.pt #pad .grp{display:none}
 body.pt #pt{display:flex;flex:1;justify-content:space-between;align-items:flex-end;gap:10px;height:100%}
 #stick{width:var(--sk,32vw);height:var(--sk,32vw);border-radius:50%;border:3px solid #ffffff55;background:radial-gradient(#ffffff22,#ffffff0a);position:relative;touch-action:none;flex:none}
