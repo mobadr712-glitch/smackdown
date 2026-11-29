@@ -86,3 +86,4 @@ body.d3:not(.pt) #stage{background:transparent}
 #t_fs{display:none}
 #t_fs.ok{display:block}
 @media (max-aspect-ratio:3/2){body:not(.pt) #tb{top:auto;bottom:10px;right:6px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}body:not(.pt) .t{min-width:0;height:26px;font-size:11px;padding:0 6px}}
+body.d3 #c{background:transparent!important}
