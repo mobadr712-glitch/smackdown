@@ -59,7 +59,7 @@ function stPin(a,dt){const p=pg;if(!p||p.a!==a)return;const d=p.d;if(d.st!=='pin
  const TH=[.7,1.6,2.5],RA=[.6,1.5,2.35];
  if(p.cnt<3&&p.t>=TH[p.cnt]){p.cnt++;sfx('count');REF.slap=.35;crowdEx=1;if(p.cnt===3&&false){}}
  let out=false;
- if(!d.ai){const need=2+Math.round((1-d.hp/d.max)*4);if(d.ko>=need)out=true}
+ if(!d.ai){const tech=(d.ch.profileStats&&d.ch.profileStats.technical)||75;const need=Math.max(1,2+Math.round((1-d.hp/d.max)*4)-Math.round((tech-75)/25));if(d.ko>=need)out=true}
  else if(p.ri<3&&p.t>=RA[p.ri]){p.ri++;const q=.2+.7*(d.hp/d.max),r=1-Math.pow(1-q,1/3);if(Math.random()<r)out=true}
  if(out){pg=null;a.st='hit';a.t=0;a.vx=-a.face*190;d.st='down';d.t=1.2;d.ko=0;shake=10;sfx('block');cheer(.9);addFx(d.x,GROUND-60,'#8ecae6',12);addText({x:d.x,y:GROUND-190,t:0,s:'خرج!',c:'#fff'});sayL(L2.ko);return}
  if(p.cnt>=3){pg=null;a.st='idle';d.hp=0;pinWin=1;shake=16;sfx('whistle');say='ثلاثة! التثبيت اتحسب',sayT=3;shout()}}

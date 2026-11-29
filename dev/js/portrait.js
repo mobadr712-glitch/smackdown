@@ -54,13 +54,30 @@ function bindK(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();if
 (function buildMenu(){const m=document.createElement('div');m.id='pmenu';m.style.display='none';
  m.innerHTML='<div class="pm-t">العتاولة البرجاوية</div><div class="pm-s">الوضع</div><div id="pm-m"></div><div class="pm-s">اختار مصارعك</div><div id="pm-c"></div><div class="pm-s">الحلبة</div><div id="pm-a"></div><div id="pm-go" class="pm-go"></div><div class="pm-hint" id="pm-hint"></div><div class="pm-h">جولة '+'<span id="pm-l"></span></div>';
  document.body.appendChild(m);
- const c=document.getElementById('pm-c');CHARS.forEach((ch,i)=>{const d=document.createElement('div');d.className='pm-card';d.innerHTML='<img src="'+ch.head+'" alt=""><span>'+ch.name+'</span>';d.addEventListener('pointerdown',e=>{e.preventDefault();if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;ptMenuRefresh()});c.appendChild(d)});
+ const c=document.getElementById('pm-c');CHARS.forEach((ch,i)=>{const d=document.createElement('div');d.className='pm-card';const im=document.createElement('img');im.alt='';im.src=ch.head||'assets/f0.webp';const label=document.createElement('span');label.textContent=ch.name;d.append(im,label);d.addEventListener('pointerdown',e=>{e.preventDefault();if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;ptMenuRefresh()});c.appendChild(d)});
  const mm=document.getElementById('pm-m');['ضد الكمبيوتر','لاعبين اثنين','تاج 2×2','رويال رامبل','3D','الصعوبة','النمط'].forEach((n,i)=>{const d=document.createElement('div');d.className='pm-chip';d.textContent=n;d.addEventListener('pointerdown',e=>{e.preventDefault();if(i===6){togGm();ptMenuRefresh();return}if(i===5){togDiff();ptMenuRefresh();return}if(i===4){tog3();ptMenuRefresh();return}if(i===2){tagSel=!tagSel;if(tagSel)rumSel=false;ptMenuRefresh();return}if(i===3){rumSel=!rumSel;if(rumSel){tagSel=false;pvp=false;document.body.classList.remove('pvp')}ptMenuRefresh();return}rumSel=false;pvp=!!i;pickTurn=0;document.body.classList.toggle('pvp',pvp);ptMenuRefresh()});mm.appendChild(d)});
  const a=document.getElementById('pm-a');['الدوّار','العمارات','رويال روك جيم','عشوائي'].forEach((n,i)=>{const d=document.createElement('div');d.className='pm-chip';d.textContent=n;d.addEventListener('pointerdown',e=>{e.preventDefault();arenaSel=i<3?i:-1;ptMenuRefresh()});a.appendChild(d)});
  document.getElementById('pm-go').addEventListener('pointerdown',e=>{e.preventDefault();
   if(pvp&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&PT){document.getElementById('pm-hint').textContent='دوّر الموبايل بالعرض عشان تلعبوا اتنين على نفس الشاشة';return}
   start(0>lvl?0:lvl)})})();
-function ptMenuRefresh(){document.querySelectorAll('.pm-card').forEach((d,i)=>{d.classList.toggle('on',i===sel);d.classList.toggle('on2',pvp&&i===sel2)});
+function ptMenuRefresh(){
+ const grid=document.getElementById('pm-c');
+ if(grid){
+  if(grid.children.length!==CHARS.length){
+   grid.replaceChildren();
+   CHARS.forEach((ch,i)=>{
+    const card=document.createElement('div');card.className='pm-card';
+    const img=document.createElement('img');img.alt='';img.src=ch.head||'assets/f0.webp';
+    const label=document.createElement('span');label.textContent=ch.name;
+    card.append(img,label);
+    card.addEventListener('pointerdown',e=>{e.preventDefault();if(pvp){if(pickTurn)sel2=i;else sel=i;pickTurn=!pickTurn}else sel=i;ptMenuRefresh()});
+    grid.appendChild(card);
+   });
+  } else {
+   CHARS.forEach((ch,i)=>{const card=grid.children[i];if(card){const img=card.querySelector('img'),label=card.querySelector('span');if(img)img.src=ch.head||'assets/f0.webp';if(label)label.textContent=ch.name;}});
+  }
+ }
+ document.querySelectorAll('.pm-card').forEach((d,i)=>{d.classList.toggle('on',i===sel);d.classList.toggle('on2',pvp&&i===sel2)});
  document.querySelectorAll('#pm-a .pm-chip').forEach((d,i)=>d.classList.toggle('on',(arenaSel<0?3:arenaSel)===i));
  {const dc=document.querySelectorAll('#pm-m .pm-chip')[5];if(dc)dc.textContent='الصعوبة: '+DIFFN[diff];const gc=document.querySelectorAll('#pm-m .pm-chip')[6];if(gc)gc.textContent='النمط: '+GMN[gm]}
  document.querySelectorAll('#pm-m .pm-chip').forEach((d,i)=>d.classList.toggle('on',i===4?!!mode3:i===2?!!tagSel:i===3?!!rumSel:(pvp?1:0)===i));

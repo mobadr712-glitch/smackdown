@@ -72,11 +72,18 @@ function drawHUD(){
  if(sayT>0){const a=Math.min(1,sayT*2);g.globalAlpha=a;const w=g.measureText(say).width;txt(say,W/2,110,24,'#fff');g.globalAlpha=1}
 }
 function menuLo(){arena=arenaSel>=0?arenaSel:2;drawBG();g.fillStyle='#000a';g.fillRect(0,0,W,H);
- CHARS.forEach((c,i)=>{const gx=120+(i%4)*240,gy=i<4?225:375;
-  g.fillStyle=i===sel?'#ffd16644':'#ffffff14';g.fillRect(gx-110,gy-70,220,140);
-  if(i===sel){g.strokeStyle='#ffd166';g.lineWidth=4;g.strokeRect(gx-110,gy-70,220,140)}
-  if(pvp&&i===sel2){g.strokeStyle='#06d6a0';g.lineWidth=4;g.strokeRect(gx-104,gy-64,208,128)}
-  const f=mk(c,gx,1,1);f.pose=target(f);f.x=gx;g.save();g.translate(gx*.42,gy+48-GROUND*.58);g.scale(.58,.58);drawF(f);g.restore()})}
+ CHARS.forEach((c,i)=>{const pos=window.rosterGridPosition?window.rosterGridPosition(i):{x:120+(i%4)*240,y:185+Math.floor(i/4)*95},gx=pos.x,gy=pos.y;
+  const hh=pos.compact?30:38,rad=pos.compact?19:25,sz=rad*2;
+  g.fillStyle=i===sel?'#ffd16644':'#ffffff14';g.fillRect(gx-110,gy-hh,220,hh*2);
+  if(i===sel){g.strokeStyle='#ffd166';g.lineWidth=3;g.strokeRect(gx-110,gy-hh,220,hh*2)}
+  if(pvp&&i===sel2){g.strokeStyle='#06d6a0';g.lineWidth=3;g.strokeRect(gx-105,gy-hh+5,210,hh*2-10)}
+  g.save();g.beginPath();g.arc(gx-76,gy,rad,0,Math.PI*2);g.clip();
+  if(c.img&&c.img.complete&&c.img.naturalWidth)g.drawImage(c.img,gx-76-rad,gy-rad,sz,sz);else{g.fillStyle=c.color||'#64748b';g.fillRect(gx-76-rad,gy-rad,sz,sz)}
+  g.restore();
+  g.fillStyle=c.color||'#64748b';g.fillRect(gx-38,gy+hh-6,142,3);
+  txt(c.name,gx+30,gy+4,pos.compact?12:14,i===sel?'#ffd166':(pvp&&i===sel2)?'#06d6a0':'#fff');
+  if(!pos.compact)txt(c.nickname||'WRESTLER',gx+30,gy+22,10,'#cbd5e1');
+ })}
 function menuTop(){
  txt('العتاولة البرجاوية',W/2,64,46,'#ffd166');txt(pvp?(pickTurn?'دور لاعب 2 يختار (أخضر)':'دور لاعب 1 يختار (دهبي)'):'اختار مصارعك (اضغط عليه)',W/2,100,18,'#fff');
  g.fillStyle=!pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2-220,112,210,30);g.fillStyle=pvp?'#ffd16644':'#ffffff14';g.fillRect(W/2+10,112,210,30);
@@ -86,7 +93,7 @@ function menuTop(){
  g.fillStyle=tagSel?'#ffd16644':'#ffffff14';g.fillRect(W/2+230,112,150,30);g.strokeStyle=tagSel?'#ffd166':'#fff5';g.lineWidth=tagSel?3:1.5;g.strokeRect(W/2+230,112,150,30);txt('تاج 2×2: '+(tagSel?'شغال':'مقفول'),W/2+305,133,15,tagSel?'#ffd166':'#ddd');
  txt('ضد الكمبيوتر',W/2-115,133,16,!pvp?'#ffd166':'#ddd');txt('لاعبين اثنين',W/2+115,133,16,pvp?'#ffd166':'#ddd');
  function statBars(x,y,c){const s=c.stat||{pw:.5,sp:.5,df:.5};[['قوة','pw','#ff6b6b'],['سرعة','sp','#ffd166'],['دفاع','df','#8ecae6']].forEach(([n,k,col],j)=>{const yy=y+j*9;g.fillStyle='#ffffff22';g.fillRect(x-45,yy,70,5);g.fillStyle=col;g.fillRect(x-45,yy,70*(.15+.85*s[k]),5);txt(n,x+50,yy+6,9,'#ddd','right')})}
-CHARS.forEach((c,i)=>{const gx=120+(i%4)*240,gy=i<4?225:375;if(i===sel||(pvp&&i===sel2))statBars(gx,gy+66,c);txt((i===sel?'✔ ':'')+(pvp&&i===sel2?'◆ ':'')+c.name,gx,gy+58,17,i===sel?'#ffd166':(pvp&&i===sel2)?'#06d6a0':'#fff')});
+CHARS.forEach((c,i)=>{const pos=window.rosterGridPosition?window.rosterGridPosition(i):{x:120+(i%4)*240,y:185+Math.floor(i/4)*95},gx=pos.x,gy=pos.y;if(!pos.compact&&(i===sel||(pvp&&i===sel2)))statBars(gx+20,gy+28,c)});
  const AN=['الدوّار','العمارات','رويال روك جيم','تلقائي (عشوائي)'];txt('اختار الحلبة:',240,488,13,'#fff','right');
  for(let i=0;i<4;i++){const x0=250+i*110,on=(i<3?arenaSel===i:arenaSel===-1);if(i<3){const im=ARENAS[i];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x0,462,100,34)}else{g.fillStyle='#222';g.fillRect(x0,462,100,34);txt('تلقائي',x0+50,484,14,'#fff')}
   g.strokeStyle=on?'#ffd166':'#fff5';g.lineWidth=on?4:1.5;g.strokeRect(x0,462,100,34);if(i<3)txt(AN[i],x0+50,512,on?12:11,on?'#ffd166':'#ddd')}
@@ -147,9 +154,9 @@ function frame(ts){const dt0=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));l
   if(scene==='result'){drawRes();if(res&&res.pv){res.rt-=dt;if(res.rt<=0){if(!net)start(lvl);else if(net.host){res.rt=99;netBegin()}}}}}
  g.restore();requestAnimationFrame(frame)}
 function finish(){
- if(rumOn){const win=P.hp>0;res={rum:1,win,out:rumOut,n:rumN-1,line:pick(win?LINES.win:LINES.lose)};scene='result';return}
- if(pvp){res={pv:1,w:P.hp<=0?1:0,line:pick(LINES.win),rt:5};scene='result';return}
- const L=LEVELS[lvl],win=E.hp<=0;let ch=false;const c=L.ch;
+ if(rumOn){const win=P.hp>0;if(window.recordWrestlerResult)window.recordWrestlerResult(P.ch,win);res={rum:1,win,out:rumOut,n:rumN-1,line:pick(win?LINES.win:LINES.lose)};scene='result';return}
+ if(pvp){if(window.recordWrestlerResult){window.recordWrestlerResult(P.ch,P.hp>0);window.recordWrestlerResult(E.ch,E.hp>0)}res={pv:1,w:P.hp<=0?1:0,line:pick(LINES.win),rt:5};scene='result';return}
+ const L=LEVELS[lvl],win=E.hp<=0;if(window.recordWrestlerResult)window.recordWrestlerResult(P.ch,win);let ch=false;const c=L.ch;
  if(win){if(c.t==='win')ch=true;if(c.t==='time')ch=fightT<=c.v;if(c.t==='hits')ch=P.hitsTaken<=c.v;if(c.t==='combo')ch=maxCombo>=c.v;if(c.t==='slams')ch=slams>=c.v;
   if(ch)stars[lvl]=1;lsSet('ss_stars',JSON.stringify(stars))}
  res={win,ch,line:pick(win?LINES.win:LINES.lose)};scene='result'}
@@ -160,7 +167,7 @@ cv.addEventListener('pointerdown',e=>{if(scene==='menu'){const r=cv.getBoundingC
  if(y>=40&&y<66&&x>10&&x<160){togGm();return}
  if(((y>=462&&y<491&&x>10&&x<70)||(y>=493&&y<515&&x>10&&x<115))){if(y<491)tog3();else if(mode3&&window.R3D&&R3D.togQ)R3D.togQ();return}
  if(y>=110&&y<146){if(x>W/2-220&&x<W/2-10&&pvp){pvp=false;document.body.classList.remove('pvp')}else if(x>W/2+10&&x<W/2+220&&!pvp){pvp=true;rumSel=false;pickTurn=0;document.body.classList.add('pvp')}else if(false){}else if(x>W/2+230&&x<W/2+380){tagSel=!tagSel;if(tagSel)rumSel=false}else if(x>W/2-380&&x<W/2-230){rumSel=!rumSel;if(rumSel){tagSel=false;pvp=false;document.body.classList.remove('pvp')}}return}
- for(let i=0;i<CHARS.length;i++){const gx=120+(i%4)*240,gy=i<4?225:375;if(Math.abs(x-gx)<110&&Math.abs(y-gy)<76){if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;return}}
+ for(let i=0;i<CHARS.length;i++){const pos=window.rosterGridPosition?window.rosterGridPosition(i):{x:120+(i%4)*240,y:185+Math.floor(i/4)*95},gx=pos.x,gy=pos.y;if(Math.abs(x-gx)<110&&Math.abs(y-gy)<(pos.compact?30:38)){if(pvp){if(pickTurn){sel2=i}else{sel=i}pickTurn=!pickTurn}else sel=i;return}}
  if(y>=458&&y<502){const i=Math.floor((x-250)/110);if(i>=0&&i<4)arenaSel=i<3?i:-1;return}if(y>=516)start(lvl)}else if(scene==='result')tap()});
 
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(mus.audio)mus.audio.pause();if(ac&&ac.state==='running')ac.suspend()}else{if(ac&&ac.state==='suspended')ac.resume();if(mus.audio&&mus.on&&mus.own)mus.audio.play().catch(()=>{})}}catch(e){}});

@@ -37,20 +37,26 @@ function netTick(dt){if(!net)return;
  if(!net.host||!net.conn||!net.conn.open)return;
  net.sn-=dt;if(net.sn<=0&&(scene==='fight'||scene==='end')){net.sn=net.conn.mq?1/10:1/15;try{net.conn.send(nSnap())}catch(e){}}}
 function netBegin(){if(!net||!net.host||!net.conn||!net.conn.open)return;const ar=Math.floor(Math.random()*3);
- try{net.conn.send({t:'go',h:net.hPick,g:net.gPick,a:ar})}catch(e){return}netGo(net.hPick,net.gPick,ar)}
-function netGo(h,g,ar){pvp=true;tagSel=false;rumSel=false;rumOn=false;sel=h;sel2=g;arenaSel=ar;net.started=true;net.sn=0;net.lk=0;
+ const hp=window.getWrestlerProfile&&CHARS[net.hPick]?window.getWrestlerProfile(CHARS[net.hPick].id):null;
+ const gp=window.getWrestlerProfile&&CHARS[net.gPick]?window.getWrestlerProfile(CHARS[net.gPick].id):null;
+ try{net.conn.send({t:'go',h:net.hPick,g:net.gPick,hp,gp,a:ar})}catch(e){return}netGo(net.hPick,net.gPick,ar)}
+function netGo(h,g,ar,hp,gp){
+ if(hp&&window.ensureNetworkWrestler){const i=window.ensureNetworkWrestler(hp);if(i>=0)h=i}
+ if(gp&&window.ensureNetworkWrestler){const i=window.ensureNetworkWrestler(gp);if(i>=0)g=i}
+ pvp=true;tagSel=false;rumSel=false;rumOn=false;sel=h;sel2=g;arenaSel=ar;net.started=true;net.sn=0;net.lk=0;
  for(const k of NK){rkeys[k]=0;rpress[k]=0}rkeys.dbl=0;
  start(0);document.body.classList.remove('pvp');banner=net.host?'انت الشمال ◀ ضد صاحبك':'انت اليمين ▶ ضد صاحبك';nHide()}
 function netMsg(m){if(!m||!net)return;
  if(m.t==='i')nGetIn(m);else if(m.t==='s')nGetSnap(m);
- else if(m.t==='hello'||m.t==='pick'){if(net.host){net.gPick=m.i|0;nUI()}}
- else if(m.t==='hp'){if(!net.host){net.hPick=m.i|0;nUI()}}
- else if(m.t==='go'&&!net.host)netGo(m.h,m.g,m.a)}
+ else if(m.t==='hello'||m.t==='pick'){if(net.host){const imported=m.profile&&window.ensureNetworkWrestler?window.ensureNetworkWrestler(m.profile):-1;net.gPick=imported>=0?imported:(m.i|0);nUI()}}
+ else if(m.t==='hp'){if(!net.host){const imported=m.profile&&window.ensureNetworkWrestler?window.ensureNetworkWrestler(m.profile):-1;net.hPick=imported>=0?imported:(m.i|0);nUI()}}
+ else if(m.t==='go'&&!net.host)netGo(m.h,m.g,m.a,m.hp,m.gp)}
 function netLeave(msg){const n=net;net=null;if(n){try{nMqClose(n)}catch(e){}if(n.gq)try{n.gq.close()}catch(e){}}try{if(n&&n.conn)n.conn.close()}catch(e){}try{if(n&&n.peer)n.peer.destroy()}catch(e){}
  document.body.classList.remove('pvp');if(msg)nShow(msg);else nHide()}
 function nWire(conn){net.conn=conn;
  conn.on('open',()=>{if(!net)return;if(net.conn!==conn){try{conn.close()}catch(e){}return}net.status=net.host?'صاحبك دخل الغرفة. اختار مصارعك واضغط ابدأ':'اتوصلت! استنى صاحب الغرفة يبدأ';
-  if(!net.host)conn.send({t:'hello',i:net.gPick});else conn.send({t:'hp',i:net.hPick});nUI()});
+  if(!net.host){const ch=CHARS[net.gPick],profile=ch&&window.getWrestlerProfile?window.getWrestlerProfile(ch.id):null;conn.send({t:'hello',i:net.gPick,profile})}
+  else{const ch=CHARS[net.hPick],profile=ch&&window.getWrestlerProfile?window.getWrestlerProfile(ch.id):null;conn.send({t:'hp',i:net.hPick,profile})}nUI()});
  conn.on('data',netMsg);
  conn.on('close',()=>{if(net&&net.conn===conn)netLeave('صاحبك فصل')});
  conn.on('error',()=>{if(net&&net.conn===conn)netLeave('حصلت مشكلة في الاتصال')})}
@@ -97,14 +103,32 @@ function nShow(msg){nBuild();nEl.style.display='flex';nEl.querySelector('#nstat'
 function nHide(){if(nEl)nEl.style.display='none'}
 function nBuild(){if(nEl)return;nEl=document.createElement('div');nEl.id='netui';
  nEl.innerHTML='<div class="nbox"><h3>أونلاين 1×1</h3><div id="ngrid"></div><div class="nrow"><button id="nhost">اعمل غرفة</button><input id="ncode" maxlength="8" inputmode="numeric" placeholder="الكود (5 أرقام)" autocomplete="off" ><button id="njoin">ادخل</button></div><div id="nwarn"></div><div id="nstat"></div><div id="ndiag"></div><div class="nrow"><button id="nshare" style="display:none">ابعت اللينك</button><button id="ngo" style="display:none">ابدأ اللعب</button><button id="nclose">اقفل</button></div><div id="nnote">ابعت اللينك لصاحبك وهو يدوس عليه ويدخل لوحده. صاحب الغرفة يسيب الصفحة مفتوحة. التحكم زي اللعب العادي.</div></div>';
- document.body.appendChild(nEl);const gr=nEl.querySelector('#ngrid');
- CHARS.forEach((c,i)=>{const d=document.createElement('div');d.className='nc';d.innerHTML='<img src="'+c.head+'" alt=""><span>'+c.name+'</span>';d.onclick=()=>{nPick=i;if(net){if(net.host){net.hPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'hp',i})}catch(e){}}else{net.gPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'pick',i})}catch(e){}}}nUI()};gr.appendChild(d)});
+ document.body.appendChild(nEl);nRefreshRoster();
  nEl.querySelector('#nhost').onclick=()=>netHost(0);
  nEl.querySelector('#njoin').onclick=()=>netJoin(nEl.querySelector('#ncode').value);
  nEl.querySelector('#ngo').onclick=()=>netBegin();
  nEl.querySelector('#nshare').onclick=()=>{if(!net||!net.host)return;const u=nLink(net.code),t='تعالى نلعب العتاولة البرجاوية! كود الغرفة: '+net.code;try{if(navigator.share){navigator.share({text:t,url:u}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(t+' '+u);net.status='اللينك اتنسخ، ابعته لصاحبك';nUI()}catch(e){net.status=u;nUI()}};
  nEl.querySelector('#nclose').onclick=()=>{netLeave();nHide()}}
-function nUI(){nBuild();nEl.style.display='flex';{const ua=navigator.userAgent||'',inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|MicroMessenger|; wv\)|GSA\//i.test(ua),w=nEl.querySelector('#nwarn');w.textContent=inapp?'⚠ انت فاتح اللعبة جوه تطبيق (واتساب/انستا). افتح اللينك في كروم أو سفاري عشان الأونلاين يشتغل':'';w.style.cssText=inapp?'background:#b00020;color:#fff;font-size:12px;font-weight:700;padding:6px;border-radius:6px':'display:none'}const me=net?(net.host?net.hPick:net.gPick):nPick,foe=net&&net.conn&&net.conn.open?(net.host?net.gPick:net.hPick):-1;
+function nRefreshRoster(){
+ if(!nEl)return;
+ const gr=nEl.querySelector('#ngrid');
+ if(!gr)return;
+ if(gr.children.length!==CHARS.length){
+  gr.replaceChildren();
+  CHARS.forEach((c,i)=>{
+   const d=document.createElement('div');d.className='nc';
+   const img=document.createElement('img');img.alt='';img.src=c.head||'assets/f0.webp';
+   const label=document.createElement('span');label.textContent=c.name;
+   d.append(img,label);
+   d.onclick=()=>{nPick=i;const profile=window.getWrestlerProfile?window.getWrestlerProfile(c.id):null;if(net){if(net.host){net.hPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'hp',i,profile})}catch(e){}}else{net.gPick=i;try{net.conn&&net.conn.open&&net.conn.send({t:'pick',i,profile})}catch(e){}}}nUI()};
+   gr.appendChild(d);
+  });
+ } else {
+  CHARS.forEach((c,i)=>{const d=gr.children[i];if(d){const img=d.querySelector('img'),label=d.querySelector('span');if(img)img.src=c.head||'assets/f0.webp';if(label)label.textContent=c.name;}});
+ }
+}
+window.refreshNetRoster=nRefreshRoster;
+function nUI(){nBuild();nRefreshRoster();nEl.style.display='flex';{const ua=navigator.userAgent||'',inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|MicroMessenger|; wv\)|GSA\//i.test(ua),w=nEl.querySelector('#nwarn');w.textContent=inapp?'⚠ انت فاتح اللعبة جوه تطبيق (واتساب/انستا). افتح اللينك في كروم أو سفاري عشان الأونلاين يشتغل':'';w.style.cssText=inapp?'background:#b00020;color:#fff;font-size:12px;font-weight:700;padding:6px;border-radius:6px':'display:none'}const me=net?(net.host?net.hPick:net.gPick):nPick,foe=net&&net.conn&&net.conn.open?(net.host?net.gPick:net.hPick):-1;
  nEl.querySelectorAll('.nc').forEach((d,i)=>{d.classList.toggle('on',i===me);d.classList.toggle('on2',i===foe)});
  if(net)nEl.querySelector('#nstat').textContent=net.status||'';
  nEl.querySelector('#ngo').style.display=net&&net.host&&net.conn&&net.conn.open?'':'none';nEl.querySelector('#nshare').style.display=net&&net.host&&!(net.conn&&net.conn.open)?'':'none'}
