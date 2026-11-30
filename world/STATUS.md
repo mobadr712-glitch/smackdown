@@ -55,6 +55,6 @@ Not user-facing. Updated 2026-12-01 01:20 (Cairo). Status words: PASS (works, te
 ## Career C1 and C2 slice (updated 1:26 AM)
 - C1 save v2 (versioned, backup, checksum, v1 migration) and Profile screen: PASS (headless).
 - C2 chapter 1 story scene (Egyptian Arabic, 2 choices): PASS (headless). Choices change alignment, popularity, reputation, money and rivals, saved once, no repeat after reload.
-- Chapters 2-5 scenes, alternate endings (C3), titles and contracts (C4): NOT IMPLEMENTED yet.
+- C2 chapters 2-4 scenes (Mumbai, New York, Tokyo, 2 choices each): PASS (headless, all four scenes, effects and rivals saved). Chapter 5 scene, C3 endings (Hero/Villain/Legend), C4 titles and contracts: NOT IMPLEMENTED yet.
 - Alignment and rivals are stored; only chapter 1 choices change them so far.
 - Scenes are text over arena backdrop, no voice, no new art.
