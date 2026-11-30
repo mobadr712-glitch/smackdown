@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta name="theme-color" content="#09090d" />
     <meta name="description" content="SMACKDOWN WORLD — 3D wrestling game" />
     <title>SMACKDOWN WORLD</title>
@@ -10,6 +11,7 @@
     <link rel="stylesheet" crossorigin href="./index-NeO_L6Lp.css">
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><div id="boot" style="color:#fff;font:600 18px system-ui;padding:40px 20px;text-align:center;direction:ltr">SMACKDOWN WORLD<br><small style="opacity:.6;font-weight:400">loading...</small></div></div>
+    <script>window.addEventListener("error",function(e){var d=document.getElementById("boot")||document.getElementById("app");if(d&&!document.querySelector(".app-shell")){d.innerHTML='<div style="color:#fff;font:14px system-ui;padding:24px;direction:ltr;word-break:break-word">SMACKDOWN WORLD could not start.<br><br>'+String(e.message||e.type).slice(0,200)+'<br><br><a style="color:#ff5a5a" href="./?r='+Date.now()+'">Reload</a></div>'}},true);</script>
   </body>
 </html>
