@@ -52,9 +52,8 @@ Not user-facing. Updated 2026-12-01 01:20 (Cairo). Status words: PASS (works, te
 - Opponent knocked into far corner by a slam can sit out of reach for a couple of seconds (tuning).
 - Hit-stop and screen shake not added yet.
 
-## Career C1 and C2 slice (updated 1:26 AM)
+## Career C1 and C2 (updated 1:38 AM)
 - C1 save v2 (versioned, backup, checksum, v1 migration) and Profile screen: PASS (headless).
-- C2 chapter 1 story scene (Egyptian Arabic, 2 choices): PASS (headless). Choices change alignment, popularity, reputation, money and rivals, saved once, no repeat after reload.
-- C2 chapters 2-4 scenes (Mumbai, New York, Tokyo, 2 choices each): PASS (headless, all four scenes, effects and rivals saved). Chapter 5 scene, C3 endings (Hero/Villain/Legend), C4 titles and contracts: NOT IMPLEMENTED yet.
-- Alignment and rivals are stored; only chapter 1 choices change them so far.
-- Scenes are text over arena backdrop, no voice, no new art.
+- C2 animated story cutscenes, chapters 1-5 (Giza, Mumbai, New York betrayal, Tokyo, London): PASS headless. Painted fighter poses slide on the arena backdrop, hit recoil, flash, screen shake, zoom, synth stings, one Egyptian-Arabic caption per beat, Skip button, then 2 in-scene action choices that change alignment, popularity, reputation, money and rivals (saved once, no repeat).
+- Limits: poses are swapped and slid, not rigged animation. No voice, no video. Sounds are synth stings. Not tested on a real phone. Arabic copy needs the owner's judgement.
+- C3 endings (Hero/Villain/Legend), C4 titles, contracts and economy: NOT IMPLEMENTED yet.
