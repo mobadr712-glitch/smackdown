@@ -1,6 +1,6 @@
 # Smackdown World (/world/) - feature status and bug list
 
-Not user-facing. Updated 2026-11-30 18:07 (Cairo). Status words: PASS (works, tested headless), PARTIAL, FAIL, BLOCKED, NOT IMPLEMENTED. No item is PASS on a real phone yet. Tests so far: headless Chrome, 384x832 portrait, software WebGL. No real phone test yet.
+Not user-facing. Updated 2026-12-01 01:20 (Cairo). Status words: PASS (works, tested headless), PARTIAL, FAIL, BLOCKED, NOT IMPLEMENTED. No item is PASS on a real phone yet. Tests so far: headless Chrome, 384x832 portrait, software WebGL. No real phone test yet.
 
 ## IMPLEMENTED AND TESTED (headless only)
 - Painted 2.5D sprites for 6 fighters: idle, punch, kick, hit, wide knockdown. Chroma key in browser, shared baseline.
@@ -23,14 +23,18 @@ Not user-facing. Updated 2026-11-30 18:07 (Cairo). Status words: PASS (works, te
 - Settings (PASS headless): difficulty, joystick size/side, camera flashes, graphics low/high (pixel-ratio cap, fps gain not measured), music on/mute and volume, reset save. No language, camera or SFX options exist, so none are shown.
 - Music (PARTIAL): 3 original Web Audio synth loops (menu, match, victory) built from oscillators and noise drums. Plays after first tap. Simple synth quality; real listening quality NOT judged. No sound effects.
 - Arenas (PASS headless): 5 painted backdrops behind the ring, simple camera-flash dots as crowd. Static paintings, no animated crowd.
+- Knockdown, get-up, pin, kick-out (PASS headless, forced states): slam, some grabs and some low-HP hits knock down; painted getup1, pin_top, pin_under poses; 3-count pin with CPU kick-out rolls or player button mashing; pinfall ends the match. Not run as a natural full fight. pin_top is a lean-over, no referee, count shown only in the message bar.
+- Finisher meter (PASS headless, live): fills on hits, READY at 100, SLAM turns into the painted fin1-fin3 finisher with knockdown; CPU uses it. Meter is text only, no bar.
+- Reversals (PASS headless): block within ~0.22 s of the hit staggers the attacker; CPU can do it at a low rate. Timing not tuned on a phone.
+- Camera (PARTIAL): FOLLOW/WIDE/FIXED modes and screen shake/finisher zoom, saved in Settings. FOLLOW verified live, WIDE/FIXED only saved-setting checked. No orbit, no replays, no 360.
 - Walk cycle (PASS headless): 2 painted walk frames alternate while moving, all 6 fighters.
 
 ## NOT IMPLEMENTED
-- Camera orbit/follow/zoom, 360 camera.
-- Pinfall/referee/kick-out, submissions, reversals, finisher meter, ground combat, rules engine, attributes and styles.
+- Camera orbit, 360 camera, replay cameras.
+- Referee, submissions (no submission poses exist), ground combat, rules engine, attributes and styles.
 - Match types other than singles (tag, ladder, cage etc. are not planned: engine has two fighters on a plane).
 - Career "Road to Immortality": 8 chapters, branching, XP/popularity/money, 5 titles, endings, versioned save.
-- Knockdown/get-up mechanic (getup1/getup2 frames received, not wired), pin poses, finisher poses, climb/perch/dive: no such moves exist yet, frames unused.
+- getup2, climb, perch, dive frames received but unused (no such moves exist; perch/climb/getup2 are weak).
 - Sound effects. Language option.
 - Graphics presets beyond low/high, Capacitor Android/iOS prep.
 
