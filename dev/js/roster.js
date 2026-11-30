@@ -195,7 +195,7 @@
           <button type="button" class="wce-icon" data-action="close" aria-label="إغلاق">×</button>
         </header>
         <section class="wce-hero" aria-label="معاينة المصارع">
-          <div class="wce-avatar-wrap"><div class="wce-avatar" id="wce-avatar"><span id="wce-avatar-mark">★</span></div><span class="wce-avatar-tag">SUPERSTAR</span></div>
+          <div class="wce-avatar-wrap"><canvas class="wce-preview-3d" id="wce-preview-canvas" width="360" height="360" aria-label="معاينة ثلاثية الأبعاد للمصارع"></canvas><span class="wce-avatar-tag">LIVE 3D PREVIEW</span></div>
           <div class="wce-hero-copy"><span class="wce-overline">FIGHTER PROFILE</span><strong id="wce-preview-name">NEW STAR</strong><span id="wce-preview-nick">Rising Contender</span><div class="wce-hero-meta"><span id="wce-preview-record">0W — 0L</span><span class="wce-rating-pill" id="wce-preview-rating">OVR 75</span></div></div>
           <div class="wce-hero-mark">W</div>
         </section>
@@ -223,7 +223,7 @@
             <label class="wce-stat"><span>TOUGH <b id="wce-v-toughness">75</b></span><input id="wce-toughness" type="range" min="50" max="100" value="75"></label>
             <label class="wce-stat"><span>CHAR <b id="wce-v-charisma">75</b></span><input id="wce-charisma" type="range" min="50" max="100" value="75"></label>
           </div>
-          <div class="wce-record"><span>انتصارات: <b id="wce-wins">0</b></span><span>هزائم: <b id="wce-losses">0</b></span><span id="wce-glb-note">معاينة 3D تستخدم الهيكل الأساسي؛ الأونلاين يحتاج نفس قائمة المصارعين لدى الطرفين.</span></div>
+          <div class="wce-record"><span>انتصارات: <b id="wce-wins">0</b></span><span>هزائم: <b id="wce-losses">0</b></span><span id="wce-glb-note">معاينة 3D حية باستخدام موديل اللعبة الأساسي؛ استيراد موديل مستقل لكل مصارع مرحلة لاحقة.</span></div>
         </div>
         <p class="wce-error" id="wce-error" role="alert"></p>
         <footer class="wce-footer">
@@ -253,9 +253,19 @@
       $('preview-name').textContent = name.toUpperCase();
       $('preview-nick').textContent = nick;
       $('preview-record').textContent = (draft ? draft.wins : 0) + 'W — ' + (draft ? draft.losses : 0) + 'L';
-      $('avatar').style.setProperty('--avatar-skin', $('skin').value || '#d99b72');
-      $('avatar').style.setProperty('--avatar-gear', $('gear').value || '#ef4444');
-      $('avatar-mark').textContent = (name.trim()[0] || '★').toUpperCase();
+    }
+    function sync3DPreview() {
+      const r3d = window.R3D;
+      if (!r3d) return;
+      const character = CHARS.find(ch => String(ch.id) === String(selectedId)) || {};
+      r3d.attachRosterPreviewCanvas && r3d.attachRosterPreviewCanvas($('preview-canvas'));
+      r3d.setRosterPreview && r3d.setRosterPreview({
+        id: draft && draft.id || selectedId || 'preview',
+        name: cleanText($('name').value, 32) || 'NEW STAR',
+        skinColor: $('skin').value || '#d99b72',
+        gearColor: $('gear').value || '#ef4444',
+        img: character.img || null
+      });
     }
     function refreshSelect() {
       const select = $('select');
@@ -292,6 +302,7 @@
       $('error').textContent = '';
       updateRating();
       updatePreview();
+      sync3DPreview();
       const del = overlay.querySelector('[data-action="delete"]');
       del.disabled = defaultById.has(draft.id);
     }
@@ -315,11 +326,18 @@
       }
       returnFocus = document.activeElement;
       overlay.hidden = false;
+      if (window.R3D && !window.R3D.ready && !window.R3D._initRequested && window.R3D.init) {
+        const gameCanvas = document.getElementById('c3');
+        if (gameCanvas) { window.R3D._initRequested = true; window.R3D.init(gameCanvas); }
+      }
+      if (window.R3D && window.R3D.attachRosterPreviewCanvas) window.R3D.attachRosterPreviewCanvas($('preview-canvas'));
       loadDraft(selectedId);
       $('name').focus();
     }
     function close() {
       overlay.hidden = true;
+      if (window.R3D && window.R3D.clearRosterPreview) window.R3D.clearRosterPreview();
+      if (window.R3D && window.R3D.attachRosterPreviewCanvas) window.R3D.attachRosterPreviewCanvas(null);
       draft = null;
       draftIsNew = false;
       if (returnFocus && returnFocus.focus) returnFocus.focus();
@@ -373,6 +391,7 @@
       $('error').textContent = '';
       updateRating();
       updatePreview();
+      sync3DPreview();
       overlay.querySelector('[data-action="delete"]').disabled = false;
     }
     function removeCurrent() {
@@ -407,7 +426,8 @@
     });
     $('select').addEventListener('change', () => loadDraft($('select').value));
     STAT_KEYS.forEach(k => $(k).addEventListener('input', updateRating));
-    ['name','nickname','skin','gear'].forEach(k => $(k).addEventListener('input', updatePreview));
+    ['name','nickname'].forEach(k => $(k).addEventListener('input', updatePreview));
+    ['skin','gear'].forEach(k => $(k).addEventListener('input', () => { updatePreview(); sync3DPreview(); }));
     document.addEventListener('keydown', event => {
       if (!overlay.hidden && event.key === 'Escape') { event.preventDefault(); close(); }
     });

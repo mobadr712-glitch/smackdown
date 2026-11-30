@@ -114,12 +114,12 @@ let banner2=0,endT=0,lastCnt=0;
 let mode3=false,u3=false;try{mode3=localStorage.getItem('sd3')!=='0'}catch(e){mode3=true}
 const c3=document.getElementById('c3');
 function tog3(){mode3=!mode3;try{localStorage.setItem('sd3',mode3?'1':'0')}catch(e){}if(mode3)init3()}
-function init3(){if(init3.d||!window.R3D)return;init3.d=1;R3D.init(c3)}
+function init3(){if(init3.d||!window.R3D)return;init3.d=1;if(!R3D.ready&&!R3D._initRequested){R3D._initRequested=true;R3D.init(c3)}}
 if(mode3)setTimeout(init3,300);
 function frame(ts){const dt0=Math.max(0,Math.min(.05,(ts-(frame.l||ts))/1000));let dt=dt0;if(window.__hs>0&&!net){window.__hs-=dt0;dt=dt0*.06}frame.l=ts;time+=dt;if(net)netTick(dt);
  if(!LO.width||LO.width!==480){LO.width=480;LO.height=270}
  const lg=LO.getContext('2d');g=lg;lg.setTransform(.5,0,0,.5,0,0);lg.clearRect(0,0,W,H);HS=[];
- if(scene==='menu'){if(u3){u3=false;document.body.classList.remove('d3')}menuLo()}
+ if(scene==='menu'){if(u3){u3=false;document.body.classList.remove('d3')}menuLo();if(window.R3D&&R3D.ready&&R3D.renderRosterPreview)R3D.renderRosterPreview(dt)}
  else{
   {
   if(scene==='intro'){bt-=dt;if(bt<=0){scene='fight';banner='ابدأ!';bt=.8;say='يلا نشوف همة الشباب';sayT=2;sfx('bell')}}
