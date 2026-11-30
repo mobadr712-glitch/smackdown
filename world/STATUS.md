@@ -56,4 +56,5 @@ Not user-facing. Updated 2026-12-01 01:20 (Cairo). Status words: PASS (works, te
 - C1 save v2 (versioned, backup, checksum, v1 migration) and Profile screen: PASS (headless).
 - C2 animated story cutscenes, chapters 1-5 (Giza, Mumbai, New York betrayal, Tokyo, London): PASS headless. Painted fighter poses slide on the arena backdrop, hit recoil, flash, screen shake, zoom, synth stings, one Egyptian-Arabic caption per beat, Skip button, then 2 in-scene action choices that change alignment, popularity, reputation, money and rivals (saved once, no repeat).
 - Limits: poses are swapped and slid, not rigged animation. No voice, no video. Sounds are synth stings. Not tested on a real phone. Arabic copy needs the owner's judgement.
-- C3 endings (Hero/Villain/Legend), C4 titles, contracts and economy: NOT IMPLEMENTED yet.
+- C3 three endings (Hero if alignment >= 20, Villain if <= -20, else Legend): animated final cutscene after winning the chapter-5 final with its objective; awards the 'World Champion' title; shown once, saved: PASS headless (all 3 forced by setting alignment; the real final match win path was not played end to end).
+- C4 more titles (5 championships), contracts and economy: NOT IMPLEMENTED yet.
