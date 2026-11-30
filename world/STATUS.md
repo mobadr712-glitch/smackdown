@@ -51,3 +51,10 @@ Not user-facing. Updated 2026-12-01 01:20 (Cairo). Status words: PASS (works, te
 - A 404 for one resource appears in the console on every load (not identified, likely favicon, no visible effect).
 - Opponent knocked into far corner by a slam can sit out of reach for a couple of seconds (tuning).
 - Hit-stop and screen shake not added yet.
+
+## Career C1 and C2 slice (updated 1:26 AM)
+- C1 save v2 (versioned, backup, checksum, v1 migration) and Profile screen: PASS (headless).
+- C2 chapter 1 story scene (Egyptian Arabic, 2 choices): PASS (headless). Choices change alignment, popularity, reputation, money and rivals, saved once, no repeat after reload.
+- Chapters 2-5 scenes, alternate endings (C3), titles and contracts (C4): NOT IMPLEMENTED yet.
+- Alignment and rivals are stored; only chapter 1 choices change them so far.
+- Scenes are text over arena backdrop, no voice, no new art.
