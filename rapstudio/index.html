@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>استوديو الراب — نسخة الموبايل</title>
+<style>
+:root{
+  --bg:#0b0b11; --card:#15151f; --card2:#1d1d2a; --line:#2a2a3a;
+  --txt:#eceaf5; --dim:#9a97ad; --acc:#b98cff; --acc2:#ffb347;
+  --ok:#3ddc97; --warn:#ffb347; --bad:#ff5d6c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:15px;line-height:1.5;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+  overscroll-behavior-y:contain;
+}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+h1,h2,h3{margin:0;font-weight:700}
+.top{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:linear-gradient(180deg,#12121b 70%,rgba(18,18,27,.85));
+  border-bottom:1px solid var(--line);
+}
+.brand{font-weight:700;font-size:16px;letter-spacing:.2px}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--dim)}
+.pill{
+  background:var(--card2);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:13px;font-weight:700;color:var(--acc);
+  white-space:nowrap;font-variant-numeric:tabular-nums;direction:ltr;
+}
+main{padding:12px 12px 4px;max-width:640px;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card.off{opacity:.45;pointer-events:none}
+.card h3{font-size:14px;margin-bottom:8px;color:var(--txt)}
+.dim{color:var(--dim)}
+.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.spacer{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card2);border:1px solid var(--line);border-radius:11px;
+  padding:11px 14px;font-weight:600;cursor:pointer;text-decoration:none;
+  color:var(--txt);transition:transform .06s ease,background .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#7b5cff,#5b3fe0);border-color:#6a4ff0}
+.btn.accent{background:linear-gradient(180deg,#ffb347,#f59300);border-color:#e08800;color:#241700}
+.btn.ghost{background:transparent}
+.btn.rec{background:linear-gradient(180deg,#ff5d6c,#d6323f);border-color:#c02a36;width:100%;padding:16px;font-size:17px}
+.btn.rec.live{animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.btn.sm{padding:7px 10px;font-size:13px;border-radius:9px}
+.btn.wide{width:100%}
+.file{position:relative;overflow:hidden;width:100%}
+.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.title-input{
+  background:transparent;border:none;border-bottom:1px dashed var(--line);
+  padding:4px 0;font-size:17px;font-weight:700;width:100%;outline:none;
+}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card2)}
+.sec-head select{
+  background:#0f0f18;border:1px solid var(--line);border-radius:9px;padding:6px 8px;
+  font-size:13px;font-weight:700;
+}
+.sec-head .tag{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.bars{padding:8px 10px 10px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bar .num{width:18px;text-align:center;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
+.bar .badge{
+  min-width:34px;text-align:center;font-size:12px;font-weight:700;border-radius:8px;
+  padding:3px 5px;background:#202030;color:var(--dim);flex:none;font-variant-numeric:tabular-nums;
+  border:1px solid transparent;
+}
+.bar .badge.ok{color:#0b2b1e;background:var(--ok);border-color:var(--ok)}
+.bar .badge.warn{color:#2b1d00;background:var(--warn);border-color:var(--warn)}
+.bar .badge.bad{color:#fff;background:var(--bad);border-color:var(--bad)}
+.bar input{
+  flex:1;min-width:0;background:#0f0f18;border:1px solid var(--line);border-radius:10px;
+  padding:10px 10px;outline:none;font-size:15px;
+}
+.bar input:focus{border-color:var(--acc)}
+.bar .del{background:transparent;border:none;color:#5a5870;font-size:18px;padding:0 4px;cursor:pointer;flex:none}
+.sec-foot{display:flex;align-items:center;gap:10px;padding:0 12px 10px;font-size:12px;color:var(--dim)}
+.tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;
+  display:flex;background:#101019;border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabs button{
+  flex:1;background:none;border:none;padding:11px 2px 12px;font-size:11.5px;color:var(--dim);
+  font-weight:600;cursor:pointer;
+}
+.tabs button.on{color:var(--acc)}
+.tabs button span{display:block;font-size:17px;line-height:1.25}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:11.5px}
+tr:last-child td{border-bottom:none}
+.st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;white-space:nowrap}
+.st.ok{background:rgba(61,220,151,.16);color:var(--ok)}
+.st.warn{background:rgba(255,179,71,.16);color:var(--warn)}
+.st.bad{background:rgba(255,93,108,.16);color:var(--bad)}
+.mono{font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block;border-radius:10px;background:#0f0f18}
+select,input[type=number]{background:#0f0f18;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+input[type=number]{width:92px;text-align:center}
+.meter{height:10px;background:#0f0f18;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));transition:width .05s linear}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:none}
+.kv b{font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.note{background:#1a1622;border-color:#3a2c52}
+.note ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px;color:var(--dim)}
+.note li{margin-bottom:3px}
+.proj{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.proj:last-child{border-bottom:none}
+.proj .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj .dt{font-size:11px;color:var(--dim)}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:14px 0}
+.toast{
+  position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#242434;border:1px solid var(--line);border-radius:11px;padding:9px 14px;
+  font-size:13px;opacity:0;transition:.2s;z-index:60;pointer-events:none;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+audio{width:100%;margin-top:6px}
+.tap{font-size:13px;padding:11px 10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">استوديو الراب<small>نسخة المتصفح — بتشتغل على الموبايل</small></div>
+  <div class="pill" id="bpmPill">92 BPM</div>
+</header>
+
+<main>
+  <!-- الكلمات -->
+  <section class="panel on" id="tab-lyrics">
+    <div class="card">
+      <input class="title-input" id="projName" placeholder="اسم التراك" value="سيشن بدون اسم">
+      <div class="row small dim" style="margin-top:6px">
+        <span id="lyricsSummary">0 بار</span>
+        <span class="spacer"></span>
+        <span id="savedHint"></span>
+      </div>
+    </div>
+    <div id="sections"></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn ghost" id="addSection">+ قسم جديد</button>
+      <button class="btn ghost" id="addVerse">+ فيرس</button>
+      <button class="btn ghost" id="addHook">+ كورس</button>
+    </div>
+  </section>
+
+  <!-- الفلو -->
+  <section class="panel" id="tab-flow">
+    <div class="card" id="flowSummary"></div>
+    <div class="card">
+      <div class="row between">
+        <label class="small dim" for="flowScope">اعرض</label>
+        <select id="flowScope"></select>
+      </div>
+    </div>
+    <div class="card" style="padding:8px 10px"><div id="flowBars"></div></div>
+    <div class="card" id="dropsCard"></div>
+    <div class="card" id="flowOptions"></div>
+  </section>
+
+  <!-- البيت -->
+  <section class="panel" id="tab-beat">
+    <label class="btn accent file" style="margin-bottom:12px">
+      حمّل بيت من الموبايل (mp3 / wav / m4a)
+      <input type="file" id="beatFile" accept="audio/*">
+    </label>
+    <div class="card" id="beatInfo"><span class="dim">مفيش بيت محمّل. حمّل تراك من ملفات الموبايل وأنا أطلع الـ BPM.</span></div>
+    <div class="card" id="waveCard" style="display:none">
+      <canvas id="wave" height="96"></canvas>
+      <div class="small dim" style="margin-top:6px">الخطوط الرأسية = بارات. المناطق الباهتة = البيت بيسكت فيها.</div>
+    </div>
+    <div class="card">
+      <h3>التيمبو والمترونوم</h3>
+      <div class="row" style="margin-bottom:10px">
+        <span class="small dim">BPM</span>
+        <input type="number" id="bpmInput" min="40" max="220" step="0.5" value="92">
+        <button class="btn sm tap" id="tapBtn">Tap</button>
+        <span class="small dim" id="tapHint"></span>
+      </div>
+      <div class="row">
+        <button class="btn" id="metroBtn">المترونوم: مقفول</button>
+        <button class="btn" id="playBtn">شغّل البيت</button>
+      </div>
+      <div class="small dim" style="margin-top:8px" id="beatPos">—</div>
+    </div>
+  </section>
+
+  <!-- التسجيل -->
+  <section class="panel" id="tab-record">
+    <div class="card">
+      <button class="btn rec" id="recBtn">● سجّل فوق البيت</button>
+      <div class="row between" style="margin-top:10px">
+        <span class="mono" id="recTimer">0:00</span>
+        <span class="small dim" id="recState">جاهز</span>
+      </div>
+      <div class="meter"><i id="meterFill"></i></div>
+      <div class="small dim">لو البيت مش محمّل، التسجيل هيكون من غير بيت. أول مرة هيسألك المتصفح تسمح بالميكروفون.</div>
+    </div>
+    <div class="card off" id="takeCard">
+      <h3>التيك</h3>
+      <audio id="takeAudio" controls playsinline></audio>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" id="playTakeBeat">شغّل التيك مع البيت</button>
+        <a class="btn sm ghost" id="dlTake" download="take.webm">حمّل التيك</a>
+      </div>
+    </div>
+    <div class="card note">
+      <h3>ملاحظة على التسجيل</h3>
+      <ul>
+        <li>التسجيل خام من الميكروفون، من غير EQ أو كومبريسور أو ريفيرب.</li>
+        <li>التيك بيتسجل لوحده، والبيت بيتشغل في نفس اللحظة عشان تسمع نفسك على التوقيت.</li>
+        <li>الملف بيتحمل بصيغة اللي المتصفح بيسجلها (webm على أندرويد، mp4/m4a على آيفون).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- المشاريع -->
+  <section class="panel" id="tab-projects">
+    <div class="card">
+      <div class="row">
+        <button class="btn primary" id="saveProj">حفظ المشروع</button>
+        <button class="btn ghost" id="exportTxt">تصدير الكلمات .txt</button>
+      </div>
+      <div class="small dim" style="margin-top:8px">المشاريع بتتحفظ في المتصفح على نفس الموبايل (localStorage). البيت الصوتي مش بيتحفظ.</div>
+    </div>
+    <div class="card" id="projList"></div>
+    <div class="card note">
+      <h3>إيه اللي مش موجود في النسخة دي</h3>
+      <ul>
+        <li>كتابة الكلمات بالـ AI (التوليد، التعديل، الهوكس) — دي محتاجة سيرفر ومفاتيح API.</li>
+        <li>التشكيل الآلي وتحويل الكلام لصوت (TTS) والـ voice cloning.</li>
+        <li>الميكس بالـ FFmpeg (EQ/كمبريسور/ريفيرب) وتصدير MP3.</li>
+        <li>تحليل المقام (Key) والكوردات، والبحث في مكتبة البيوت والـ RAG.</li>
+        <li>الشات الصوتي مع المساعد.</li>
+      </ul>
+      <div class="small dim" style="margin-top:8px">الأصلي (FastAPI) محتاج كمبيوتر وسيرفر بايثون. هنا الحسابات كلها بتحصل في المتصفح، فالحاجات اللي محتاجة سيرفر اتشالت بدل ما أوريك أزرار ميتة.</div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="lyrics" class="on"><span>✍️</span>الكلمات</button>
+  <button data-tab="flow"><span>🥁</span>الفلو</button>
+  <button data-tab="beat"><span>🎚️</span>البيت</button>
+  <button data-tab="record"><span>🎙️</span>التسجيل</button>
+  <button data-tab="projects"><span>💾</span>المشاريع</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+var LEXICON={"أنا": ["'a", "na"], "انا": ["'a", "na"], "إنت": ["in", "ta"], "انت": ["in", "ta"], "إحنا": ["ih", "na"], "احنا": ["ih", "na"], "ده": ["dah"], "دي": ["dee"], "دول": ["dool"], "كده": ["ki", "da"], "كداهو": ["ki", "da", "ho"], "إزاي": ["iz", "zaay"], "ازاي": ["iz", "zaay"], "عشان": ["'a", "shaan"], "علشان": ["'a", "la", "shaan"], "اللي": ["il", "li"], "مش": ["mish"], "مفيش": ["ma", "feesh"], "لسه": ["lis", "sa"], "برضه": ["bar", "do"], "يعني": ["ya'", "ni"], "بس": ["bas"], "كل": ["kull"], "في": ["fee"], "من": ["min"], "على": ["'a", "la"], "مع": ["ma", "'a"], "هنا": ["he", "na"], "هناك": ["he", "naak"], "دلوقتي": ["dil", "wa'", "ti"], "بكرة": ["buk", "ra"], "امبارح": ["im", "baa", "rih"], "النهاردة": ["in", "na", "har", "da"], "الدنيا": ["id", "dun", "ya"], "الشارع": ["ish", "shaa", "re'"], "الناس": ["in", "naas"], "الليل": ["il", "leil"], "الصبح": ["is", "subh"], "الفجر": ["il", "fagr"], "البيت": ["il", "beit"], "الوقت": ["il", "wa't"], "الفلوس": ["il", "fi", "loos"], "فلوس": ["fi", "loos"], "شغل": ["shoghl"], "كلام": ["ka", "laam"], "سكة": ["sik", "ka"], "طريق": ["ta", "ree'"], "صاحبي": ["sah", "bi"], "أخويا": ["'a", "khoo", "ya"], "اخويا": ["'a", "khoo", "ya"], "قلبي": ["'al", "bi"], "دماغي": ["di", "maa", "ghi"], "عيني": ["'ei", "ni"], "حلم": ["hilm"], "حلمي": ["hil", "mi"], "صوت": ["sawt"], "صوتي": ["soo", "ti"], "جديد": ["gi", "deed"], "قديم": ["'a", "deem"], "كبير": ["ki", "beer"], "صغير": ["so", "ghay", "yar"], "جامد": ["gaa", "mid"], "رايق": ["raa", "ye'"], "تمام": ["ta", "maam"], "خلاص": ["kha", "laas"], "عايز": ["'aa", "yiz"], "لازم": ["laa", "zim"], "ممكن": ["mum", "kin"], "عارف": ["'aa", "rif"], "شايف": ["shaa", "yif"], "سامع": ["saa", "me'"], "واقف": ["waa", "'if"], "ماشي": ["maa", "shi"], "بكتب": ["bak", "tib"], "تراك": ["traak"], "فلو": ["floo"], "بيت": ["beet"], "مايك": ["maik"], "رابر": ["raa", "bar"], "ستوديو": ["stud", "yo"], "بوم": ["boom"], "نار": ["naar"], "برد": ["bard"], "تحت": ["taht"], "فوق": ["fo'"], "جوه": ["gow", "wa"], "بره": ["bar", "ra"], "لوحدي": ["li", "wah", "di"], "معاك": ["ma", "'aak"], "معايا": ["ma", "'aa", "ya"], "قالي": ["'al", "li"], "قولت": ["'ult"], "شوفت": ["shuft"], "روحت": ["ruht"], "جيت": ["geet"], "بقيت": ["ba", "'eet"], "حاسس": ["haa", "sis"], "فاكر": ["faa", "kir"], "ناسي": ["naa", "si"], "تعب": ["ta", "'ab"], "سهر": ["sa", "har"], "قمر": ["'a", "mar"], "بحر": ["bahr"], "سما": ["sa", "ma"], "أرض": ["'ard"], "نجم": ["nigm"], "ظل": ["dill"], "نور": ["noor"], "كاس": ["kaas"], "تاج": ["taag"], "ملك": ["ma", "lik"], "شعر": ["she'r"], "علم": ["'ilm"]};
+var RHYME_BANK={"aam": {"ar": ["كلام", "تمام", "سلام", "نظام", "أحلام", "أيام", "ظلام", "زحام", "احترام", "انتقام", "مقام", "قوام"], "en": ["calm", "palm", "psalm", "bomb", "dot-com"]}, "eel": {"ar": ["ليل", "طويل", "جيل", "جميل", "دليل", "مستحيل", "ثقيل", "شيل", "ميل", "نيل", "أصيل", "تفاصيل"], "en": ["real", "feel", "steel", "wheel", "deal", "heal", "kneel", "reveal"]}, "oor": {"ar": ["نور", "دور", "سطور", "جمهور", "شهور", "غرور", "شعور", "عبور", "قصور", "بحور", "مكسور", "مشهور"], "en": ["door", "floor", "more", "war", "core", "roar", "score", "before"]}, "aa": {"ar": ["سما", "هنا", "أنا", "غنا", "بنا", "سنة", "معانا", "دنيانا", "حكينا", "مشينا", "بدينا"], "en": ["far", "star", "car", "bar", "scar", "radar", "guitar"]}, "oo": {"ar": ["فلو", "هو", "جوه", "قوة", "علو", "هدوء", "ضوء", "شوفوه", "سمعوه", "استوديو"], "en": ["flow", "go", "show", "know", "glow", "cold", "studio", "solo", "tempo"]}, "aak": {"ar": ["معاك", "هناك", "تراك", "شباك", "هلاك", "ملاك", "ادراك", "سباك", "وراك"], "en": ["track", "back", "stack", "black", "crack", "attack", "feedback"]}, "een": {"ar": ["مين", "فين", "سنين", "حنين", "يقين", "يمين", "متين", "رايقين", "صاحيين", "ماشيين"], "en": ["seen", "clean", "mean", "scene", "queen", "machine", "routine", "between"]}, "aay": {"ar": ["إزاي", "جاي", "راي", "ناي", "معاي", "شاي", "كفاي"], "en": ["way", "say", "day", "play", "stay", "pay", "away", "display"]}, "ar": {"ar": ["نار", "نهار", "أسرار", "اختيار", "مسار", "انتصار", "قرار", "أفكار", "جدار", "معمار"], "en": ["bar", "star", "far", "scar", "czar", "par"]}, "ib": {"ar": ["بكتب", "تحسب", "تغلب", "تقرب", "صاحب", "مكسب", "مركب", "ملعب", "أصعب"], "en": ["rib", "crib", "adlib", "bib"]}, "ight": {"ar": ["بيت", "جيت", "لقيت", "مشيت", "نسيت", "بنيت", "عليت", "رايت"], "en": ["night", "light", "fight", "right", "sight", "tight", "might", "ignite", "midnight"]}, "ime": {"ar": ["قديم", "عظيم", "صميم", "نسيم", "سليم", "رحيم"], "en": ["time", "rhyme", "climb", "prime", "crime", "dime", "sublime"]}};
+/* ============================================================
+   1) محرك العربي المصري — منقول من backend/engines/arabic_engine.py
+   ============================================================ */
+var FATHA='\u064e',DAMMA='\u064f',KASRA='\u0650',SUKUN='\u0652',SHADDA='\u0651';
+var HARAKAT_RE=/[\u064b-\u065f\u0670]/g;
+var HARAKAT_SHORT_RE=/[\u064e\u064f\u0650\u064b\u064c\u064d]/g;
+var WORD_RE=/[\w\u0600-\u06FF\u064b-\u065f]+/g;
+
+var AR_PHONEME_EGY={
+  'ا':'a','أ':"'a",'إ':"'i",'آ':"'aa",'ب':'b','ت':'t','ث':'t','ج':'g','ح':'h','خ':'kh',
+  'د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z',
+  'ع':"'",'غ':'gh','ف':'f','ق':"'",'ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'a',
+  'و':'w','ي':'y','ى':'a','ئ':"'",'ؤ':"'",'ء':"'"
+};
+
+function isHaraka(ch){ return /[\u064b-\u065f\u0670]/.test(ch); }
+function stripTashkeel(t){ return String(t).replace(HARAKAT_RE,''); }
+function isArabicWord(w){ return /[\u0600-\u06FF]/.test(w); }
+
+function phoneticFromArabic(word){
+  var bare=stripTashkeel(word);
+  if(LEXICON[bare]) return LEXICON[bare].join('-');
+  var out=[];
+  for(var i=0;i<word.length;i++){
+    var ch=word[i], prev=word[i-1];
+    if(ch===FATHA){ out.push('a'); }
+    else if(ch===DAMMA){ out.push('o'); }
+    else if(ch===KASRA){ out.push('i'); }
+    else if(ch===SHADDA){ if(out.length) out.push(out[out.length-1]); }
+    else if(isHaraka(ch)){ continue; }
+    else if(AR_PHONEME_EGY[ch]){
+      if(ch==='ا'&&prev===FATHA) out.push('a');
+      else if(ch==='و'&&prev===DAMMA) out.push('o');
+      else if(ch==='ي'&&prev===KASRA) out.push('i');
+      else out.push(AR_PHONEME_EGY[ch]);
+    } else out.push(ch);
+  }
+  return out.join('');
+}
+
+/* عدد المقاطع في الكلمة — نفس منطق count_word_syllables */
+function countWordSyllables(word){
+  var clean=String(word).replace(/[^\w\u0600-\u06FF\u064b-\u065f]/g,'');
+  if(!clean) return 0;
+  if(isArabicWord(clean)){
+    var bare=stripTashkeel(clean);
+    if(LEXICON[bare]) return LEXICON[bare].length;
+    var longVowels=(bare.match(/[اويىآ]/g)||[]).length;
+    var shortVowels=(clean.match(HARAKAT_SHORT_RE)||[]).length;
+    if(shortVowels>0){
+      var est=Math.max(1,shortVowels);
+      return Math.min(est, Math.max(1, Math.floor(bare.length/2)+1));
+    }
+    var consonants=bare.length-longVowels;
+    return Math.max(1, longVowels + Math.floor(Math.max(0,consonants-longVowels)/2));
+  }
+  var w=clean.toLowerCase();
+  if(w.length<=3) return 1;
+  w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');
+  var groups=w.match(/[aeiouy]{1,2}/g);
+  return Math.max(1, groups?groups.length:1);
+}
+
+function wordsOf(line){ return String(line).match(WORD_RE)||[]; }
+function countLineSyllables(line){
+  var ws=wordsOf(line), n=0;
+  for(var i=0;i<ws.length;i++) n+=countWordSyllables(ws[i]);
+  return n;
+}
+
+/* ============================================================
+   2) القافية — منقول من backend/engines/rhyme_flow_engine.py
+   ============================================================ */
+function normArabic(word){
+  return stripTashkeel(word)
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[^\u0600-\u06FF]/g,'');
+}
+/* نهاية صوتية تقريبية للعرض والتقفيل */
+function extractPhoneticTail(word){
+  var clean=String(word).replace(/[^\w\u0600-\u06FF\u064b-\u065f]/g,'').trim();
+  if(!clean) return '';
+  if(isArabicWord(clean)){
+    var phon=phoneticFromArabic(clean).toLowerCase().replace(/[^a-z']/g,'');
+    phon=phon.split('aa').join('a').split('ee').join('i').split('oo').join('o');
+    var m=phon.match(/([aeiou]+[^aeiou']*)$/);
+    return m?m[1].slice(-3):(phon.length>=3?phon.slice(-3):phon);
+  }
+  var w=clean.toLowerCase();
+  if(w.length>3) w=w.replace(/e$/,'');
+  var m2=w.match(/([aeiouy]+[^aeiouy]*)$/);
+  return m2?m2[1].slice(-3):(w.length>=3?w.slice(-3):w);
+}
+/* مفتاح القافية: للعربي آخر حرفين من الجذر، وللإنجليزي النهاية الصوتية */
+function rhymeKey(word){
+  if(isArabicWord(word)){
+    var b=normArabic(word);
+    return b.length>=2?'ar:'+b.slice(-2):'ar:'+b;
+  }
+  return 'en:'+extractPhoneticTail(word);
+}
+
+function rhymeScheme(lines){
+  var labels=[], keyToLabel={}, nextCode=65, endWords=[];
+  for(var i=0;i<lines.length;i++){
+    var line=String(lines[i]).trim();
+    if(!line){ labels.push('-'); continue; }
+    var ws=wordsOf(line);
+    if(!ws.length){ labels.push('-'); continue; }
+    var last=ws[ws.length-1];
+    endWords.push(stripTashkeel(last));
+    var key=rhymeKey(last);
+    var lbl=keyToLabel[key];
+    if(!lbl){ lbl=String.fromCharCode(nextCode); nextCode++; keyToLabel[key]=lbl; }
+    labels.push(lbl);
+  }
+  var scheme='';
+  for(var k=0;k<labels.length;k++) scheme+=(labels[k]==='-'?'·':labels[k]);
+  return {labels:labels, scheme:scheme, endWords:endWords};
+}
+
+/* فهرس بنك القوافي: كلمة عربية → مفتاح البنك */
+var BANK_INDEX=null;
+function buildBankIndex(){
+  BANK_INDEX={};
+  for(var key in RHYME_BANK){
+    var ar=RHYME_BANK[key].ar||[];
+    for(var i=0;i<ar.length;i++) BANK_INDEX[normArabic(ar[i])]=key;
+  }
+}
+function findRhymes(word){
+  if(!BANK_INDEX) buildBankIndex();
+  var self=normArabic(word), key=null;
+  if(BANK_INDEX[self]) key=BANK_INDEX[self];
+  if(!key && isArabicWord(word) && self.length>=2){
+    /* أقرب عائلة: أكتر كلمات في البنك بتشترك في آخر حرفين */
+    var suffix=self.slice(-2), votes={};
+    for(var w in BANK_INDEX){
+      if(w.length>=2 && w.slice(-2)===suffix){ votes[BANK_INDEX[w]]=(votes[BANK_INDEX[w]]||0)+1; }
+    }
+    var best=0;
+    for(var k in votes){ if(votes[k]>best){ best=votes[k]; key=k; } }
+  }
+  if(!key){
+    var tail=extractPhoneticTail(word);
+    for(var k2 in RHYME_BANK){
+      if(k2===tail || (tail.length>=2 && k2.length>=2 && tail.slice(-2)===k2.slice(-2))){ key=k2; break; }
+    }
+  }
+  if(!key) return {tail:extractPhoneticTail(word), key:null, ar:[], en:[]};
+  var entry=RHYME_BANK[key];
+  return {
+    tail:extractPhoneticTail(word), key:key,
+    ar:(entry.ar||[]).filter(function(x){ return normArabic(x)!==self; }),
+    en:(entry.en||[]).slice()
+  };
+}
+
+/* ============================================================
+   3) الفلو — منقول من match_lyrics_to_beat
+   ============================================================ */
+function barTargets(bpm){
+  if(bpm>=120) return {min:8, max:13, feel:'Half-Time Trap — السنير على 3'};
+  if(bpm>=95)  return {min:10,max:14, feel:'Up-Tempo Bounce — السنير على 2 و4'};
+  return {min:11,max:16, feel:'Boom-Bap / Storytelling — سادس عشر'};
+}
+/* الكورس والإنترو مسموح فيهم مقاطع أقل من الفيرس */
+function targetsFor(kind, bpm){
+  var t=barTargets(bpm);
+  if(kind==='hook') return {min:Math.max(4,t.min-3), max:t.max, feel:t.feel};
+  if(kind==='intro'||kind==='outro') return {min:Math.max(3,t.min-5), max:t.max, feel:t.feel};
+  return t;
+}
+function secondsPerBar(bpm, beatsPerBar){ return (60/bpm)*(beatsPerBar||4); }
+
+function flowForLines(lines, bpm, kinds){
+  var out=[], barNo=0;
+  var rs=rhymeScheme(lines);
+  for(var i=0;i<lines.length;i++){
+    var line=String(lines[i]).trim();
+    if(!line) continue;
+    var kind=kinds?kinds[i]:null;
+    var t=targetsFor(kind,bpm);
+    var syls=countLineSyllables(line);
+    var status, advice;
+    if(syls>t.max+3){ status='crowded'; advice='زحمة ('+syls+' مقطع، المطلوب '+t.min+'-'+t.max+'). شيل 2-3 مقاطع حشو أو حوّلها double-time.'; }
+    else if(syls<t.min-3){ status='empty'; advice='فاضية ('+syls+' مقطع، المطلوب '+t.min+'-'+t.max+'). زوّد pause أو ad-lib على beat 4.'; }
+    else { status='balanced'; advice='قاعدة الفلو مظبوطة.'; }
+    barNo++;
+    var flowName='Flow A (جيب ثابت)';
+    if(status==='crowded') flowName='Flow C (Double-Time Burst)';
+    else if(status==='empty') flowName='Flow D (Half-Time + تركيز)';
+    else if(Math.floor(barNo/2)%2===1) flowName='Flow B (Syncopated Switch)';
+    var ws=wordsOf(line), breath=null;
+    if(ws.length>=5){
+      var mid=Math.floor(ws.length/2);
+      breath=ws.slice(0,mid).join(' ')+' [نفس] '+ws.slice(mid).join(' ');
+    }
+    out.push({
+      bar:barNo, text:line, syllables:syls, min:t.min, max:t.max, status:status,
+      rhyme:rs.labels[i]||'-', flow:flowName, breath:breath,
+      emphasis:ws.length?ws[ws.length-1]:'', advice:advice
+    });
+  }
+  return {bars:out, targets:barTargets(bpm), scheme:rs.scheme};
+}
+
+var FLOW_OPTIONS=[
+  {name:'1) بوم-باب كلاسيك', desc:'اقفل القافية على سنير 4، وخد نفس نص بيت قبل كل بار.', map:'1-and-2-and-[سنير]-3-and-4-[قافية]'},
+  {name:'2) تريبلت بونس', desc:'جمّع الكلام تلاتات على beats 1-3، واقف على 4 عشان البانشلاين.', map:'ta-ka-ta | ta-ka-ta | ta-ka-ta | [سكوت + بانش]'},
+  {name:'3) ميلوديك / مسحوب', desc:'اسحب آخر حرف شوية ورا البيت للدراما أو الإحساس.', map:'1 . . 2 [مسكة] . 3 . . 4 [سحب]'}
+];
+
+/* ============================================================
+   4) الصوت — BPM و سكتات البيت، منقول من audio_analysis.py
+   ============================================================ */
+function detectBPM(buf){
+  var sr=buf.sampleRate;
+  var data=buf.getChannelData(0);
+  var hop=512, frame=1024;
+  var n=Math.floor((data.length-frame)/hop);
+  if(n<8) return {bpm:92, confidence:0, ok:false};
+  var energy=new Float64Array(n);
+  for(var i=0;i<n;i++){
+    var off=i*hop, s=0;
+    for(var j=0;j<frame;j+=2){ var v=data[off+j]; s+=v*v; }
+    energy[i]=s;
+  }
+  var onset=new Float64Array(n), mean=0;
+  for(var a=0;a<n;a++){ onset[a]=Math.max(0, energy[a]-(a?energy[a-1]:energy[a])); mean+=onset[a]; }
+  mean/=n;
+  var vr=0;
+  for(var b=0;b<n;b++){ var d=onset[b]-mean; vr+=d*d; }
+  vr/=n;
+  if(Math.sqrt(vr)<1e-12) return {bpm:92, confidence:0, ok:false};
+  for(var c=0;c<n;c++) onset[c]-=mean;
+
+  var fps=sr/hop;
+  var minLag=Math.max(1, Math.round(fps*60/170));
+  var maxLag=Math.min(n-1, Math.round(fps*60/65));
+  if(maxLag<=minLag) return {bpm:92, confidence:0, ok:false};
+
+  var ac=new Float64Array(maxLag+1), bestLag=minLag, bestVal=-Infinity, secondVal=-Infinity;
+  for(var lag=minLag;lag<=maxLag;lag++){
+    var acc=0;
+    for(var k=0;k+lag<n;k++) acc+=onset[k]*onset[k+lag];
+    ac[lag]=acc/(n-lag);
+    if(ac[lag]>bestVal){ bestVal=ac[lag]; bestLag=lag; }
+  }
+  for(var lag2=minLag;lag2<=maxLag;lag2++){
+    if(Math.abs(lag2-bestLag)<=2) continue;
+    if(ac[lag2]>secondVal) secondVal=ac[lag2];
+  }
+  var bpm=60*fps/bestLag;
+  var ratio=(secondVal>0 && bestVal>0)?bestVal/secondVal:(bestVal>0?2:0);
+  var conf=Math.max(0, Math.min(1, (ratio-1)/1.2));
+  return {bpm:Math.round(bpm*10)/10, confidence:Math.round(conf*100)/100, ok:true};
+}
+
+/* سكتات/دروبات البيت: فريمات RMS قصيرة، وبندور على المناطق اللي الطاقة فيها أقل من نص الوسيط */
+function detectDrops(buf){
+  var sr=buf.sampleRate, data=buf.getChannelData(0);
+  var win=Math.round(sr*0.05);
+  var frames=Math.floor(data.length/win);
+  if(frames<10) return [];
+  var rms=new Float64Array(frames), sorted=[];
+  for(var i=0;i<frames;i++){
+    var s=0;
+    for(var j=0;j<win;j++){ var v=data[i*win+j]; s+=v*v; }
+    rms[i]=Math.sqrt(s/win);
+    sorted.push(rms[i]);
+  }
+  /* تنعيم نص ثانية عشان الضربات المنفردة ما تتحسبش سكوت */
+  var smooth=new Float64Array(frames), half=10;
+  for(var f2=0;f2<frames;f2++){
+    var s2=0, c2=0;
+    for(var q=Math.max(0,f2-half);q<=Math.min(frames-1,f2+half);q++){ s2+=rms[q]; c2++; }
+    smooth[f2]=s2/c2;
+  }
+  sorted.sort(function(x,y){return x-y;});
+  var median=sorted[Math.floor(sorted.length*0.6)]||0;
+  if(!median) return [];
+  var thr=median*0.4;
+  var out=[], runStart=-1;
+  for(var f=0;f<frames;f++){
+    if(smooth[f]<thr){ if(runStart<0) runStart=f; }
+    else if(runStart>=0){
+      if((f-runStart)*0.05>=0.6) out.push({start:runStart*0.05, end:f*0.05});
+      runStart=-1;
+    }
+  }
+  if(runStart>=0 && (frames-runStart)*0.05>=0.6) out.push({start:runStart*0.05, end:frames*0.05});
+  return out;
+}
+
+/* ============================================================
+   5) تحليل كامل للنص
+   ============================================================ */
+function analyzeSections(sections, bpm){
+  var lines=[], kinds=[], totalSyl=0, bars=0;
+  for(var i=0;i<sections.length;i++){
+    var s=sections[i];
+    for(var j=0;j<s.lines.length;j++){
+      var t=(s.lines[j]||'').trim();
+      if(!t) continue;
+      lines.push(t); kinds.push(s.type);
+      totalSyl+=countLineSyllables(t);
+      bars++;
+    }
+  }
+  var flow=flowForLines(lines,bpm,kinds);
+  var inRange=0;
+  for(var k=0;k<flow.bars.length;k++) if(flow.bars[k].status==='balanced') inRange++;
+  return {
+    lines:lines, kinds:kinds, bars:bars, totalSyllables:totalSyl,
+    avgSyllables: bars?Math.round(totalSyl/bars*10)/10:0,
+    balanced:inRange, flow:flow,
+    seconds: bars*secondsPerBar(bpm,4)
+  };
+}
+
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={countWordSyllables:countWordSyllables,countLineSyllables:countLineSyllables,
+    extractPhoneticTail:extractPhoneticTail,rhymeScheme:rhymeScheme,findRhymes:findRhymes,
+    flowForLines:flowForLines,barTargets:barTargets,targetsFor:targetsFor,detectBPM:detectBPM,
+    detectDrops:detectDrops,analyzeSections:analyzeSections,stripTashkeel:stripTashkeel,
+    phoneticFromArabic:phoneticFromArabic,rhymeKey:rhymeKey};
+}
+
+/* ============================================================
+   التطبيق
+   ============================================================ */
+var SEC_TYPES=[
+  {id:'intro', label:'إنترو'},
+  {id:'verse', label:'فيرس'},
+  {id:'hook',  label:'كورس'},
+  {id:'bridge',label:'بريدج'},
+  {id:'outro', label:'أوترو'}
+];
+var LS_KEY='rapstudio.v1';
+
+var state={
+  name:'سيشن بدون اسم',
+  bpm:92,
+  bpmSource:'افتراضي',
+  sections:[],
+  beat:null,      /* {name, buffer, duration, bpm, drops:[]} */
+  activeSection:0
+};
+
+function uid(){ return 's'+Math.random().toString(36).slice(2,8); }
+function newSection(type){
+  return {id:uid(), type:type||'verse', lines:['']};
+}
+function typeLabel(t){
+  for(var i=0;i<SEC_TYPES.length;i++) if(SEC_TYPES[i].id===t) return SEC_TYPES[i].label;
+  return t;
+}
+function $(sel,root){ return (root||document).querySelector(sel); }
+function el(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+var toastTimer=null;
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('on'); },2200);
+}
+
+/* ---------------- التخزين ---------------- */
+function loadStore(){
+  try{ var raw=localStorage.getItem(LS_KEY); if(!raw) return {projects:{},draft:null}; var o=JSON.parse(raw); return {projects:o.projects||{}, draft:o.draft||null}; }
+  catch(e){ return {projects:{},draft:null}; }
+}
+var store=loadStore();
+function persist(){
+  store.draft={name:state.name, bpm:state.bpm, sections:state.sections, updatedAt:Date.now()};
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); $('#savedHint').textContent='محفوظ تلقائي ✓'; }
+  catch(e){ $('#savedHint').textContent='مش قادر أحفظ'; }
+}
+
+/* ---------------- التنقل ---------------- */
+function showTab(name){
+  var panels=document.querySelectorAll('.panel');
+  for(var i=0;i<panels.length;i++) panels[i].classList.toggle('on', panels[i].id==='tab-'+name);
+  var btns=document.querySelectorAll('.tabs button');
+  for(var j=0;j<btns.length;j++) btns[j].classList.toggle('on', btns[j].getAttribute('data-tab')===name);
+  if(name==='flow') renderFlow();
+  if(name==='projects') renderProjects();
+  window.scrollTo(0,0);
+}
+
+/* ---------------- محرر الكلمات ---------------- */
+function renderSections(){
+  var host=$('#sections');
+  host.innerHTML='';
+  if(!state.sections.length){
+    host.appendChild(el('div','empty','مفيش أقسام. اضغط "+ فيرس" وابدأ اكتب.'));
+  }
+  state.sections.forEach(function(sec,idx){ host.appendChild(sectionEl(sec,idx)); });
+  updateSummary();
+}
+
+function sectionEl(sec,idx){
+  var wrap=el('div','sec');
+
+  var head=el('div','sec-head');
+  var sel=el('select');
+  SEC_TYPES.forEach(function(t){
+    var o=el('option',null,t.label); o.value=t.id; if(t.id===sec.type) o.selected=true; sel.appendChild(o);
+  });
+  sel.onchange=function(){ sec.type=sel.value; persist(); };
+  head.appendChild(sel);
+
+  var tag=el('span','tag');
+  var bars=sec.lines.length;
+  var syl=0;
+  sec.lines.forEach(function(l){ syl+=countLineSyllables(l||''); });
+  tag.textContent=bars+' بار · '+syl+' مقطع';
+  head.appendChild(tag);
+  head.appendChild(el('span','spacer'));
+
+  var del=el('button','btn sm ghost','حذف');
+  del.onclick=function(){
+    if(!confirm('تحذف قسم '+typeLabel(sec.type)+'؟')) return;
+    state.sections.splice(idx,1); renderSections(); persist(); renderFlow();
+  };
+  head.appendChild(del);
+  wrap.appendChild(head);
+
+  var body=el('div','bars');
+  sec.lines.forEach(function(line,i){ body.appendChild(barRow(sec,i,body)); });
+  wrap.appendChild(body);
+
+  var foot=el('div','sec-foot');
+  var addBar=el('button','btn sm ghost','+ بار');
+  addBar.onclick=function(){
+    sec.lines.push(''); renderSections(); persist();
+    var inputs=document.querySelectorAll('.sec')[idx].querySelectorAll('.bar input');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  };
+  foot.appendChild(addBar);
+
+  var rhyme=el('button','btn sm ghost','قافية آخر سطر');
+  rhyme.onclick=function(){
+    var last='';
+    for(var i=sec.lines.length-1;i>=0;i--){ if((sec.lines[i]||'').trim()){ last=sec.lines[i].trim(); break; } }
+    if(!last){ toast('اكتب سطر الأول'); return; }
+    var ws=wordsOf(last);
+    var r=findRhymes(ws[ws.length-1]);
+    if(!r.ar.length&&!r.en.length){ toast('مالقيتش قوافي جاهزة لـ "'+ws[ws.length-1]+'" (النهاية: '+(r.tail||'—')+')'); return; }
+    var msg='قوافي "'+ws[ws.length-1]+'" ('+r.tail+'): '+(r.ar.length?r.ar.join(' · '):'—');
+    toast(msg);
+  };
+  foot.appendChild(rhyme);
+  wrap.appendChild(foot);
+  return wrap;
+}
+
+function barRow(sec,i,bodyEl){
+  var row=el('div','bar');
+  row.appendChild(el('span','num',String(i+1)));
+  var badge=el('span','badge');
+  var inp=el('input');
+  inp.type='text'; inp.dir='auto'; inp.value=sec.lines[i]||''; inp.placeholder='بار '+(i+1);
+  inp.autocapitalize='off'; inp.spellcheck=false;
+  inp.oninput=function(){
+    sec.lines[i]=inp.value;
+    paintBadge(badge, countLineSyllables(inp.value), sec.type);
+    updateSummary();
+    clearTimeout(window.__saveT); window.__saveT=setTimeout(persist,600);
+  };
+  inp.onkeydown=function(e){
+    if(e.key==='Enter'){
+      e.preventDefault();
+      sec.lines.splice(i+1,0,'');
+      renderSections(); persist();
+      var rows=document.querySelectorAll('.sec')[state.sections.indexOf(sec)].querySelectorAll('.bar input');
+      if(rows[i+1]) rows[i+1].focus();
+    } else if(e.key==='Backspace' && inp.value==='' && sec.lines.length>1){
+      e.preventDefault();
+      sec.lines.splice(i,1);
+      renderSections(); persist();
+      var rows2=document.querySelectorAll('.sec')[state.sections.indexOf(sec)].querySelectorAll('.bar input');
+      if(rows2[Math.max(0,i-1)]) rows2[Math.max(0,i-1)].focus();
+    }
+  };
+  row.appendChild(badge);
+  row.appendChild(inp);
+  var x=el('button','del','×');
+  x.onclick=function(){
+    if(sec.lines.length<=1){ sec.lines=['']; } else { sec.lines.splice(i,1); }
+    renderSections(); persist();
+  };
+  row.appendChild(x);
+  paintBadge(badge, countLineSyllables(inp.value), sec.type);
+  return row;
+}
+
+function paintBadge(badge, syls, kind){
+  var t=targetsFor(kind, state.bpm);
+  badge.textContent=syls?String(syls):'0';
+  badge.className='badge';
+  if(!syls) return;
+  if(syls>t.max) badge.classList.add('bad');
+  else if(syls<t.min) badge.classList.add('warn');
+  else badge.classList.add('ok');
+}
+
+function updateSummary(){
+  var a=analyzeSections(state.sections,state.bpm);
+  $('#lyricsSummary').textContent=a.bars+' بار · '+a.totalSyllables+' مقطع · متوسط '+a.avgSyllables+' في البار';
+  $('#bpmPill').textContent=fmtBpm(state.bpm)+' BPM';
+  /* بطاقات البادج لازم تتحدث لو الـBPM اتغير */
+}
+
+function fmtBpm(b){ return (Math.round(b*10)/10).toString(); }
+
+/* ---------------- الفلو ---------------- */
+function renderFlow(){
+  var t=barTargets(state.bpm);
+  var a=analyzeSections(state.sections,state.bpm);
+  var spb=secondsPerBar(state.bpm,4);
+
+  var sum=$('#flowSummary');
+  sum.innerHTML='';
+  sum.appendChild(el('div','row between','<span class="dim small">التيمبو</span><b class="mono">'+fmtBpm(state.bpm)+' BPM</b>'));
+  sum.appendChild(el('div','kv','<span>طول البار (4/4)</span><b>'+spb.toFixed(2)+' ثانية</b>'));
+  sum.appendChild(el('div','kv','<span>الجيب المقترح</span><b style="font-size:12.5px">'+t.feel+'</b>'));
+  sum.appendChild(el('div','kv','<span>المقاطع المريحة في البار (فيرس)</span><b>'+t.min+' – '+t.max+'</b>'));
+  sum.appendChild(el('div','kv','<span>الكورس / الإنترو</span><b>'+targetsFor('hook',state.bpm).min+' – '+t.max+'</b>'));
+  sum.appendChild(el('div','kv','<span>البارات / المقاطع</span><b>'+a.bars+' / '+a.totalSyllables+'</b>'));
+  sum.appendChild(el('div','kv','<span>بارات في الجيب</span><b>'+a.balanced+' من '+a.bars+'</b>'));
+  if(a.bars) sum.appendChild(el('div','kv','<span>طول الكلمات لو البيت شغال</span><b>'+(a.seconds>=60?Math.floor(a.seconds/60)+'د ':'')+Math.round(a.seconds%60)+'ث</b>'));
+  if(!a.bars) sum.appendChild(el('div','small dim','اكتب كلمات في تاب الكلمات الأول.'));
+
+  /* اختيار القسم */
+  var scope=$('#flowScope');
+  var prev=scope.value||'all';
+  scope.innerHTML='';
+  var oAll=el('option',null,'كل الأقسام'); oAll.value='all'; scope.appendChild(oAll);
+  state.sections.forEach(function(s,i){
+    var o=el('option',null,typeLabel(s.type)+' '+(i+1)); o.value=String(i); scope.appendChild(o);
+  });
+  scope.value=(prev!=='all'&&state.sections[prev])?prev:'all';
+  scope.onchange=renderFlow;
+
+  var rows=[];
+  if(scope.value==='all'){
+    state.sections.forEach(function(s,i){
+      s.lines.forEach(function(l){
+        if((l||'').trim()) rows.push({text:l, kind:s.type, sec:typeLabel(s.type)+' '+(i+1)});
+      });
+    });
+  } else {
+    var s=state.sections[+scope.value];
+    if(s) s.lines.forEach(function(l){ if((l||'').trim()) rows.push({text:l, kind:s.type, sec:typeLabel(s.type)}); });
+  }
+
+  var body=$('#flowBars');
+  body.innerHTML='';
+  if(!rows.length){
+    body.appendChild(el('div','empty','مفيش بارات في الاختيار ده.'));
+  } else {
+    var table=el('table');
+    table.appendChild(el('thead',null,'<tr><th>#</th><th>مقطع</th><th>الحالة</th><th>قافية</th><th>النفس</th></tr>'));
+    var tb=el('tbody');
+    var flow=flowForLines(rows.map(function(r){return r.text;}), state.bpm, rows.map(function(r){return r.kind;}));
+    flow.bars.forEach(function(b){
+      var tr=el('tr');
+      tr.appendChild(el('td','mono dim',String(b.bar)));
+      tr.appendChild(el('td','mono','<b>'+b.syllables+'</b><span class="dim small">/'+b.min+'-'+b.max+'</span>'));
+      var cls=b.status==='balanced'?'ok':(b.status==='crowded'?'bad':'warn');
+      var lbl=b.status==='balanced'?'مظبوط':(b.status==='crowded'?'زحمة':'فاضية');
+      tr.appendChild(el('td',null,'<span class="st '+cls+'">'+lbl+'</span>'));
+      tr.appendChild(el('td','mono',b.rhyme));
+      tr.appendChild(el('td','small dim', b.breath?'بعد '+Math.ceil(wordsOf(b.text).length/2)+' كلمة':'—'));
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    body.appendChild(table);
+
+    var tips=el('div','small dim','');
+    tips.style.marginTop='8px';
+    var crowded=flow.bars.filter(function(b){return b.status==='crowded';}).length;
+    var empty=flow.bars.filter(function(b){return b.status==='empty';}).length;
+    tips.textContent='زحمة: '+crowded+' بار · فاضية: '+empty+' بار · القافية: '+flow.scheme;
+    body.appendChild(tips);
+
+    var advice=el('div','');
+    advice.style.marginTop='8px';
+    flow.bars.forEach(function(b){
+      if(b.status!=='balanced'){
+        advice.appendChild(el('div','small','<b class="mono">بار '+b.bar+':</b> <span class="dim">'+b.advice+'</span>'));
+      }
+    });
+    if(advice.childNodes.length) body.appendChild(advice);
+  }
+
+  /* الدروبات */
+  var drops=$('#dropsCard');
+  if(state.beat&&state.beat.drops&&state.beat.drops.length){
+    drops.style.display='';
+    var html='<h3>البيت بيسكت فين</h3>';
+    state.beat.drops.forEach(function(d){
+      var bar=Math.floor(d.start/spb)+1;
+      html+='<div class="kv"><span class="mono">'+fmtTime(d.start)+' – '+fmtTime(d.end)+'</span><b>حوالين بار '+bar+'</b></div>';
+    });
+    html+='<div class="small dim" style="margin-top:6px">سيب نفسك يخلص في الأماكن دي، أو حط فيها آية/بانش.</div>';
+    drops.innerHTML=html;
+  } else if(state.beat){
+    drops.style.display='';
+    drops.innerHTML='<h3>البيت بيسكت فين</h3><div class="small dim">مالقيتش سكتات واضحة في البيت ده — التراك ماشي متساوي.</div>';
+  } else {
+    drops.style.display='';
+    drops.innerHTML='<h3>البيت بيسكت فين</h3><div class="small dim">حمّل بيت في تاب البيت عشان أعلّم لك السكتات.</div>';
+  }
+
+  var opts=$('#flowOptions');
+  opts.innerHTML='<h3>اختيارات الفلو</h3>';
+  FLOW_OPTIONS.forEach(function(o){
+    var d=el('div');
+    d.style.padding='8px 0';
+    d.style.borderBottom='1px solid var(--line)';
+    d.innerHTML='<b>'+o.name+'</b><div class="small dim">'+o.desc+'</div><div class="small mono" style="color:var(--acc);margin-top:3px">'+o.map+'</div>';
+    opts.appendChild(d);
+  });
+}
+
+function fmtTime(s){
+  var m=Math.floor(s/60), r=s-m*60;
+  return m+':'+(r<10?'0':'')+r.toFixed(1);
+}
+
+/* ---------------- البيت ---------------- */
+var audio={ctx:null, master:null, src:null, playing:false, startedAt:0, offset:0};
+function actx(){
+  if(!audio.ctx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    audio.ctx=new AC();
+    audio.master=audio.ctx.createGain();
+    audio.master.gain.value=0.9;
+    audio.master.connect(audio.ctx.destination);
+  }
+  if(audio.ctx.state==='suspended') audio.ctx.resume();
+  return audio.ctx;
+}
+
+var metro={on:false, next:0, beat:0, timer:null};
+
+function clickAt(t, accent){
+  var c=actx();
+  var o=c.createOscillator(), g=c.createGain();
+  o.type='square';
+  o.frequency.value=accent?1700:1050;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(accent?0.3:0.14,t+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);
+  o.connect(g); g.connect(audio.master);
+  o.start(t); o.stop(t+0.09);
+}
+function metroTick(){
+  var c=actx(), spb=60/state.bpm;
+  while(metro.next < c.currentTime+0.12){
+    if(metro.next>c.currentTime-0.02) clickAt(metro.next, metro.beat%4===0);
+    metro.next+=spb; metro.beat++;
+  }
+}
+function metroAlign(){
+  var c=actx(), spb=60/state.bpm;
+  if(audio.playing){
+    var pos=c.currentTime-audio.startedAt;
+    if(pos<0){ metro.next=audio.startedAt; metro.beat=0; }
+    else { var b=Math.ceil(pos/spb); metro.next=audio.startedAt+b*spb; metro.beat=b%4; }
+  } else { metro.next=c.currentTime+0.05; metro.beat=0; }
+}
+function setMetro(on){
+  metro.on=on;
+  if(on){ metroAlign(); if(!metro.timer) metro.timer=setInterval(metroTick,25); }
+  else { if(metro.timer){ clearInterval(metro.timer); metro.timer=null; } }
+  $('#metroBtn').textContent='المترونوم: '+(on?'شغال':'مقفول');
+  $('#metroBtn').classList.toggle('accent',on);
+}
+
+function playBeat(fromOffset){
+  if(!state.beat){ toast('حمّل بيت الأول'); return; }
+  var c=actx();
+  stopBeat(true);
+  var src=c.createBufferSource();
+  src.buffer=state.beat.buffer;
+  var g=c.createGain(); g.gain.value=0.85;
+  src.connect(g); g.connect(audio.master);
+  var off=fromOffset||0;
+  if(off>=state.beat.buffer.duration) off=0;
+  src.start(0,off);
+  audio.src=src;
+  audio.playing=true;
+  audio.startedAt=c.currentTime-off;
+  audio.offset=off;
+  src.onended=function(){
+    if(audio.src===src){ audio.playing=false; audio.offset=0; updateTransport(); $('#playBtn').textContent='شغّل البيت'; }
+  };
+  if(metro.on) metroAlign();
+  $('#playBtn').textContent='وقّف البيت';
+  updateTransport();
+}
+function stopBeat(silent){
+  if(audio.src){ try{ audio.src.stop(); }catch(e){} audio.src=null; }
+  audio.playing=false;
+  if(!silent){ audio.offset=0; $('#playBtn').textContent='شغّل البيت'; updateTransport(); }
+}
+function beatPosition(){
+  if(!audio.playing||!audio.ctx) return audio.offset||0;
+  return Math.max(0, audio.ctx.currentTime-audio.startedAt);
+}
+function updateTransport(){
+  var p=beatPosition();
+  var spb=secondsPerBar(state.bpm,4);
+  var bar=Math.floor(p/spb)+1, beat=Math.floor((p%spb)/(spb/4))+1;
+  $('#beatPos').textContent = state.beat
+    ? fmtTime(p)+' / '+fmtTime(state.beat.buffer.duration)+'  ·  بار '+bar+' بيت '+beat
+    : '—';
+}
+
+function setBpm(v, source){
+  state.bpm=Math.max(40,Math.min(220,Number(v)||92));
+  state.bpmSource=source||'يدوي';
+  $('#bpmInput').value=fmtBpm(state.bpm);
+  updateSummary();
+  repaintBarsBadges();
+  if(metro.on) metroAlign();
+  if(document.getElementById('tab-flow').classList.contains('on')) renderFlow();
+}
+function repaintBarsBadges(){
+  var secs=document.querySelectorAll('.sec');
+  for(var s=0;s<secs.length;s++){
+    var sec=state.sections[s]; if(!sec) continue;
+    var rows=secs[s].querySelectorAll('.bar');
+    for(var i=0;i<rows.length;i++){
+      var b=rows[i].querySelector('.badge'), inp=rows[i].querySelector('input');
+      if(b&&inp) paintBadge(b, countLineSyllables(inp.value), sec.type);
+    }
+  }
+}
+
+/* رسم الموجة */
+function drawWave(){
+  var cv=$('#wave');
+  if(!cv||!state.beat) return;
+  var dpr=window.devicePixelRatio||1;
+  var w=cv.clientWidth||320, h=96;
+  cv.width=w*dpr; cv.height=h*dpr;
+  var g=cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,h);
+  var data=state.beat.buffer.getChannelData(0);
+  var dur=state.beat.buffer.duration;
+  var spb=secondsPerBar(state.bpm,4);
+  /* سكتات */
+  g.fillStyle='rgba(255,179,71,.10)';
+  state.beat.drops.forEach(function(d){
+    var x0=d.start/dur*w, x1=d.end/dur*w;
+    g.fillRect(x0,0,Math.max(1,x1-x0),h);
+  });
+  /* خطوط البارات */
+  g.strokeStyle='rgba(185,140,255,.18)'; g.lineWidth=1;
+  for(var t=spb;t<dur;t+=spb){ var x=t/dur*w; g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
+  /* الموجة */
+  var step=Math.max(1,Math.floor(data.length/w));
+  g.fillStyle='#8f7bff';
+  for(var px=0;px<w;px++){
+    var s=0, start=px*step;
+    for(var j=0;j<step;j+=16){ var v=data[start+j]||0; s+=v*v; }
+    var rms=Math.sqrt(s/Math.max(1,step/16));
+    var amp=Math.min(1,rms*3.2)*(h/2);
+    g.fillRect(px, h/2-amp, 1, Math.max(1,amp*2));
+  }
+}
+
+/* اختيار ملف البيت */
+function handleBeatFile(file){
+  if(!file){ return; }
+  var fr=new FileReader();
+  fr.onload=function(){
+    var c=actx();
+    c.decodeAudioData(fr.result).then(function(buf){
+      var det=detectBPM(buf);
+      var drops=detectDrops(buf);
+      state.beat={name:file.name, buffer:buf, duration:buf.duration, drops:drops, detectedBpm:det.bpm, confidence:det.confidence};
+      var info=$('#beatInfo');
+      info.innerHTML='';
+      info.appendChild(el('div','row between','<b>'+file.name+'</b><span class="dim small">'+fmtTime(buf.duration)+'</span>'));
+      info.appendChild(el('div','row between','<span class="dim small">الـBPM اللي طلع من الصوت</span><b class="mono" style="color:var(--acc);font-size:18px">'+fmtBpm(det.bpm)+'</b>'));
+      info.appendChild(el('div','row between','<span class="dim small">ثقة القياس</span><b class="mono">'+Math.round(det.confidence*100)+'%</b>'));
+      info.appendChild(el('div','row between','<span class="dim small">سكتات/دروبات</span><b class="mono">'+drops.length+'</b>'));
+      if(det.confidence<0.25) info.appendChild(el('div','small','<span style="color:var(--warn)">الثقة واطية — التراك ممكن يكون نص/دبل التيمبو. عدّل الـBPM فوق أو استخدم Tap.</span>'));
+      info.appendChild(el('div','small dim','لو الرقم طلع نص أو دبل الحقيقي، اكتب الصح في خانة الـBPM تحت.'));
+
+      setBpm(det.bpm,'من البيت');
+      $('#waveCard').style.display='';
+      drawWave();
+      toast('البيت اتحمّل: '+fmtBpm(det.bpm)+' BPM');
+    }).catch(function(err){
+      $('#beatInfo').innerHTML='<span style="color:var(--bad)">مش قادر أقرا الملف ده. جرّب mp3 أو wav.</span>';
+    });
+  };
+  fr.readAsArrayBuffer(file);
+}
+
+/* Tap tempo */
+var taps=[];
+function tapTempo(){
+  var now=performance.now();
+  if(taps.length && now-taps[taps.length-1]>2000) taps=[];
+  taps.push(now);
+  if(taps.length>6) taps.shift();
+  if(taps.length>=2){
+    var sum=0;
+    for(var i=1;i<taps.length;i++) sum+=taps[i]-taps[i-1];
+    var bpm=60000/(sum/(taps.length-1));
+    setBpm(bpm,'Tap');
+    $('#tapHint').textContent=taps.length+' نقرات';
+  } else {
+    $('#tapHint').textContent='كمّل نقر على نفس النبضة';
+  }
+}
+
+/* ---------------- التسجيل ---------------- */
+var rec={mr:null, chunks:[], stream:null, t0:0, timer:null, analyser:null, raf:0, url:null, mime:'', beatStarted:false};
+
+function pickMime(){
+  var list=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+  if(!window.MediaRecorder) return '';
+  for(var i=0;i<list.length;i++){ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }
+  return '';
+}
+function extFor(mime){
+  if(!mime) return 'webm';
+  if(mime.indexOf('mp4')>=0) return 'm4a';
+  if(mime.indexOf('ogg')>=0) return 'ogg';
+  return 'webm';
+}
+
+function startRecording(){
+  if(rec.mr){ return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('المتصفح ده مش بيدعم التسجيل'); return;
+  }
+  var c=actx();
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(stream){
+    rec.stream=stream;
+    rec.mime=pickMime();
+    try{
+      rec.mr=rec.mime?new MediaRecorder(stream,{mimeType:rec.mime}):new MediaRecorder(stream);
+    }catch(e){
+      rec.mr=new MediaRecorder(stream);
+    }
+    rec.chunks=[];
+    rec.mr.ondataavailable=function(e){ if(e.data&&e.data.size) rec.chunks.push(e.data); };
+    rec.mr.onstop=function(){
+      var blob=new Blob(rec.chunks,{type:rec.mime||'audio/webm'});
+      if(rec.url) URL.revokeObjectURL(rec.url);
+      rec.url=URL.createObjectURL(blob);
+      var au=$('#takeAudio'); au.src=rec.url;
+      var dl=$('#dlTake');
+      dl.href=rec.url;
+      dl.setAttribute('download','take-'+Date.now()+'.'+extFor(rec.mime));
+      $('#takeCard').classList.remove('off');
+      toast('التيك جاهز — '+fmtTime(recDuration()));
+    };
+    /* level meter */
+    rec.analyser=c.createAnalyser();
+    rec.analyser.fftSize=1024;
+    var src=c.createMediaStreamSource(stream);
+    src.connect(rec.analyser);
+    var buf=new Uint8Array(rec.analyser.fftSize);
+    var tick=function(){
+      if(!rec.analyser) return;
+      rec.analyser.getByteTimeDomainData(buf);
+      var peak=0;
+      for(var i=0;i<buf.length;i++){ var v=Math.abs(buf[i]-128)/128; if(v>peak) peak=v; }
+      $('#meterFill').style.width=Math.min(100,peak*140)+'%';
+      rec.raf=requestAnimationFrame(tick);
+    };
+    rec.raf=requestAnimationFrame(tick);
+
+    rec.t0=performance.now();
+    rec.mr.start(250);
+    $('#recBtn').classList.add('live');
+    $('#recBtn').textContent='■ وقّف التسجيل';
+    $('#recState').textContent='بيسجل...';
+    rec.timer=setInterval(function(){ $('#recTimer').textContent=fmtTime(recDuration()); },200);
+    if(state.beat){ playBeat(0); rec.beatStarted=true; }
+  }).catch(function(err){
+    var msg='مش قادر أوصل للميكروفون.';
+    if(String(err&&err.name)==='NotAllowedError') msg='رفضت إذن الميكروفون. افتح إعدادات المتصفح واسمح للموقع بالميكروفون.';
+    else if(String(err&&err.name)==='NotFoundError') msg='مفيش ميكروفون متاح.';
+    toast(msg);
+    $('#recState').textContent=msg;
+  });
+}
+function recDuration(){ return rec.t0?(performance.now()-rec.t0)/1000:0; }
+
+function stopRecording(){
+  if(!rec.mr) return;
+  try{ rec.mr.stop(); }catch(e){}
+  if(rec.timer){ clearInterval(rec.timer); rec.timer=null; }
+  if(rec.raf){ cancelAnimationFrame(rec.raf); rec.raf=0; }
+  if(rec.stream){ rec.stream.getTracks().forEach(function(t){ t.stop(); }); rec.stream=null; }
+  rec.analyser=null;
+  if(rec.beatStarted){ stopBeat(); rec.beatStarted=false; }
+  rec.mr=null;
+  $('#meterFill').style.width='0%';
+  $('#recBtn').classList.remove('live');
+  $('#recBtn').textContent='● سجّل فوق البيت';
+  $('#recState').textContent='اتوقف';
+}
+
+/* ---------------- المشاريع ---------------- */
+function currentProject(){
+  return {name:state.name, bpm:state.bpm, sections:JSON.parse(JSON.stringify(state.sections)), updatedAt:Date.now()};
+}
+function saveProject(){
+  var p=currentProject();
+  var id=state.projectId||('p'+Date.now());
+  state.projectId=id;
+  store.projects[id]=p;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); toast('اتحفظ: '+p.name); }
+  catch(e){ toast('مساحة المتصفح اتملت'); }
+  renderProjects();
+}
+function renderProjects(){
+  var host=$('#projList');
+  var ids=Object.keys(store.projects||{});
+  host.innerHTML='';
+  if(!ids.length){ host.appendChild(el('div','empty','مفيش مشاريع محفوظة لسه.')); return; }
+  ids.sort(function(a,b){ return (store.projects[b].updatedAt||0)-(store.projects[a].updatedAt||0); });
+  ids.forEach(function(id){
+    var p=store.projects[id];
+    var row=el('div','proj');
+    var nm=el('div','nm',(p.name||'بدون اسم')+'<div class="dt">'+new Date(p.updatedAt||Date.now()).toLocaleDateString('ar-EG')+' · '+fmtBpm(p.bpm)+' BPM · '+((p.sections||[]).length)+' قسم</div>');
+    row.appendChild(nm);
+    var load=el('button','btn sm','افتح');
+    load.onclick=function(){
+      state.name=p.name||'بدون اسم'; state.bpm=p.bpm||92;
+      state.sections=JSON.parse(JSON.stringify(p.sections||[]));
+      state.projectId=id;
+      $('#projName').value=state.name;
+      $('#bpmInput').value=fmtBpm(state.bpm);
+      renderSections(); renderFlow(); showTab('lyrics');
+      toast('اتفتح: '+state.name);
+    };
+    var del=el('button','btn sm ghost','حذف');
+    del.onclick=function(){
+      if(!confirm('تحذف مشروع "'+(p.name||'بدون اسم')+'"؟')) return;
+      delete store.projects[id];
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
+      renderProjects();
+    };
+    row.appendChild(load); row.appendChild(del);
+    host.appendChild(row);
+  });
+}
+
+function exportTxt(){
+  var lines=[];
+  lines.push(state.name+'  ('+fmtBpm(state.bpm)+' BPM)');
+  lines.push('');
+  var counters={};
+  state.sections.forEach(function(s){
+    counters[s.type]=(counters[s.type]||0)+1;
+    var label=typeLabel(s.type);
+    if(['verse','hook','intro','outro','bridge'].indexOf(s.type)>=0) label+=' '+counters[s.type];
+    lines.push('['+label+']');
+    s.lines.forEach(function(l){ if((l||'').trim()) lines.push(l.trim()); });
+    lines.push('');
+  });
+  var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(state.name||'lyrics')+'.txt';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  toast('نزل ملف الكلمات');
+}
+
+/* ---------------- التشغيل ---------------- */
+function boot(){
+  /* استرجاع المسودة */
+  if(store.draft&&store.draft.sections&&store.draft.sections.length){
+    state.name=store.draft.name||state.name;
+    state.bpm=store.draft.bpm||92;
+    state.sections=store.draft.sections;
+  } else {
+    state.sections=[newSection('verse'), newSection('hook')];
+  }
+  $('#projName').value=state.name;
+  $('#bpmInput').value=fmtBpm(state.bpm);
+
+  renderSections();
+  renderFlow();
+  renderProjects();
+  setMetro(false);
+
+  /* التابات */
+  var btns=document.querySelectorAll('.tabs button');
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick=function(){ showTab(this.getAttribute('data-tab')); };
+  }
+
+  $('#addSection').onclick=function(){ state.sections.push(newSection('verse')); renderSections(); persist(); };
+  $('#addVerse').onclick=function(){ state.sections.push(newSection('verse')); renderSections(); persist(); };
+  $('#addHook').onclick=function(){ state.sections.push(newSection('hook')); renderSections(); persist(); };
+
+  $('#projName').oninput=function(){ state.name=this.value; clearTimeout(window.__saveT2); window.__saveT2=setTimeout(persist,600); };
+
+  $('#bpmInput').onchange=function(){ setBpm(this.value,'يدوي'); persist(); };
+  $('#tapBtn').onclick=tapTempo;
+
+  $('#beatFile').onchange=function(){ if(this.files&&this.files[0]) handleBeatFile(this.files[0]); };
+
+  $('#metroBtn').onclick=function(){ setMetro(!metro.on); };
+  $('#playBtn').onclick=function(){
+    if(audio.playing){ stopBeat(); } else { playBeat(audio.offset); }
+  };
+
+  $('#recBtn').onclick=function(){ if(rec.mr) stopRecording(); else startRecording(); };
+  $('#playTakeBeat').onclick=function(){
+    var au=$('#takeAudio');
+    if(!au.src) return;
+    au.currentTime=0;
+    au.play();
+    if(state.beat) playBeat(0);
+  };
+
+  $('#saveProj').onclick=saveProject;
+  $('#exportTxt').onclick=exportTxt;
+
+  setInterval(function(){ if(audio.playing) updateTransport(); },250);
+  window.addEventListener('resize', function(){ drawWave(); });
+
+  /* أول لمسة بتفتح الصوت على iOS */
+  document.addEventListener('touchstart', function once(){ actx(); document.removeEventListener('touchstart',once); }, {passive:true});
+  document.addEventListener('click', function once2(){ actx(); document.removeEventListener('click',once2); });
+
+  updateSummary();
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+else boot();
+
+</script>
+</body>
+</html>
