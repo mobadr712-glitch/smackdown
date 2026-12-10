@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ELEMENTALS ARENA</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#08040f;overflow:hidden;
+    font-family:ui-monospace,Menlo,Consolas,monospace;-webkit-tap-highlight-color:transparent;}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 40%,#1a0b2e 0%,#08040f 70%);}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;
+    box-shadow:0 0 0 2px #2b1150,0 0 40px #40146b,0 0 90px #1a0530;background:#000;
+    touch-action:none;}
+  #hint{position:fixed;left:0;right:0;bottom:4px;text-align:center;color:#4b2a70;
+    font-size:11px;letter-spacing:2px;pointer-events:none;user-select:none}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv" width="480" height="270"></canvas></div>
+<script src="atlas1.js"></script>
+<script src="atlas2.js"></script>
+<script src="atlas3.js"></script>
+<script src="atlas4.js"></script>
+<script src="atlas5.js"></script>
+<script src="atlas6.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
