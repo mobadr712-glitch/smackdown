@@ -374,7 +374,7 @@ var Assets = {
     function tick() { if (--pending === 0) { if (failed) { self.error = failed; } else { self.img = img; self.chars = man.chars; self.ready = true; } done(); } }
     img.onload = tick;
     img.onerror = function () { failed = 'sprite atlas failed to load'; tick(); };
-    img.src = 'sprites.png';
+    img.src = window.__ATLAS || 'sprites.png';
     var req = new XMLHttpRequest();
     req.open('GET', 'manifest.json', true);
     req.onload = function () {
